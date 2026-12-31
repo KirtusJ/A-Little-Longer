@@ -1,0 +1,8 @@
+#!/bin/sh
+set -eu
+mkdir -p qaout evidence
+./H run src/reopen.txt "=$1" >bench/reopen.bpy
+blender -b -t 5 --python-exit-code 1 --python bench/reopen.bpy --python-expr 'import bpy as B;B.context.scene.render.resolution_percentage=50' -o "$PWD/qaout/d" -F RAWTGA -a >bench/decode.log 2>&1
+grep REOPENED bench/decode.log
+./HP run src/hearing.txt --allow functions stage/Casement.wav bench/heard.wav "=$2" >evidence/listen.log
+cat evidence/listen.log

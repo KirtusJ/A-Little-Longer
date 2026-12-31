@@ -1,0 +1,9 @@
+# One change at a time to an unsaved copy of the final stage.
+fn main(which){
+ put("import bpy as B\nS=B.context.scene\nS.frame_set(155)\n")
+ if which=="flat"{
+  put("for m in B.data.materials:\n if m.use_nodes:\n  for n in m.node_tree.nodes:\n   if n.label=='Thumb pressure': n.inputs['Strength'].default_value=0.0\n")
+ }else if which=="dark"{
+  put("for key in ('Honey.Glow','Honey.Bounce'):\n p=B.data.objects[key].data\n p.animation_data_clear()\n p.energy=0\n")
+ }else{stop("choose flat or dark")}
+}

@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+./HP make src/gate.txt bench/gate.hb
+./HP make src/verdict.txt bench/verdict.hb
+: >bench/decoded.csv
+start=0
+while test "$start" -lt "$1"; do
+ end=$((start+60))
+ ./HP run bench/gate.hb --read "${GATE_ROOT:-.}" "=$start" "=$end" "=${POSITIVE:-positive}" "=${DECODED:-qaout}" >>bench/decoded.csv
+ start=$end
+done
+./HP run bench/verdict.hb bench/decoded.csv "=$(($1*2))"

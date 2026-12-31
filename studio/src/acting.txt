@@ -1,0 +1,123 @@
+use math
+# Millimetres, centidegrees. Clock starts on exposure zero.
+fn shot(t){
+ if t<54{return 1}
+ if t<96{return 2}
+ if t<138{return 3}
+ if t<186{return 4}
+ if t<246{return 5}
+ if t<300{return 6}
+ if t<342{return 7}
+ if t<378{return 8}
+ if t<432{return 9}
+ if t<483{return 10}
+ if t<534{return 11}
+ if t<588{return 12}
+ if t<630{return 13}
+ if t<684{return 14}
+ return 15
+}
+fn bow(t,k){
+ if k==0{
+  a=113+sn(t*258,59)+arc(t,65,79,-514)+arc(t,83,96,254)
+  a+=ease(t,141,156,633)+arc(t,156,172,-191)+arc(t,173,189,113)
+  a+=arc(t,193,205,-375)-ease(t,211,227,342)-ease(t,248,271,246)
+  a+=arc(t,311,332,239)+arc(t,340,364,111)+arc(t,364,383,512)
+  a-=ease(t,382,404,428)
+  a+=ease(t,550,575,301)+ease(t,595,618,472)-ease(t,624,654,128)
+  return a
+ }
+ a=-240+sn(t*211,51)
+ a+=arc(t,100,121,487)-arc(t,126,139,325)+arc(t,144,159,638)
+ a-=ease(t,162,197,2910)
+ a+=ease(t,198,207,850)-ease(t,211,230,1490)
+ a+=ease(t,249,273,3820)-ease(t,273,290,422)
+ a-=arc(t,305,330,342)
+ a+=arc(t,341,370,220)+arc(t,367,387,622)
+ a-=ease(t,420,441,266)+ease(t,456,476,583)
+ a-=ease(t,484,505,2209)
+ a+=ease(t,505,514,770)-ease(t,516,539,1260)
+ a-=ease(t,542,557,211)
+ a+=arc(t,558,570,807)-ease(t,567,576,55)
+ a+=ease(t,608,644,2746)-ease(t,651,675,280)
+ return a
+}
+fn stretch(t,k){
+ if k==0{
+  return 1000+arc(t,142,169,55)+arc(t,192,203,62)-ease(t,375,402,73)+ease(t,577,620,46)
+ }
+ return 1000-arc(t,146,174,33)-ease(t,506,550,37)+ease(t,611,641,37)
+}
+fn curl(t,k){
+ if k==0{return 0}
+ return ease(t,512,557,1000)-ease(t,610,648,910)
+}
+fn wx(t,k){
+ if k==0{return 190}
+ return -216-curl(t,k)*225/1000
+}
+fn wz(t,k){
+ if k==0{return 1225}
+ return 2160-curl(t,k)*208/1000
+}
+fn origin(k){if k==0{return -866} return 892}
+fn tipx(t,k){
+ a=bow(t,k)
+ return origin(k)+cs(a,wx(t,k))+sn(a,wz(t,k)*stretch(t,k)/1000)
+}
+fn tipz(t,k){
+ a=bow(t,k)
+ return 140-sn(a,wx(t,k))+cs(a,wz(t,k)*stretch(t,k)/1000)
+}
+fn lid(t,b){return arc(t,b-2,b+3,1060)}
+fn shut(t,k,j){
+ a=0
+ if k==0{
+  a=lid(t,41)+lid(t,81)+lid(t,187)+lid(t,205)+lid(t,260)
+  a+=lid(t,320)+lid(t,355)+ease(t,367,372,1000)-ease(t,376,382,683)
+  a+=ease(t,389,398,683)-ease(t,592+j*6,598+j*6,1000)+lid(t,647)
+ }else{
+  a=lid(t,23)+lid(t,112)+lid(t,126)+lid(t,152)+lid(t,200)
+  a+=ease(t,215,223,1000)-ease(t,239,250,1000)
+  a+=lid(t,287)+lid(t,338)+lid(t,374)+lid(t,449)+lid(t,455)
+  a+=lid(t,504)+ease(t,515,534,1000)-ease(t,570,589,1000)+lid(t,621)
+ }
+ return clip(a,0,1000)
+}
+fn glance(t,k,z){
+ if k==0{
+  if z{return 8+ease(t,56,60,47)-ease(t,75,79,25)-ease(t,315,320,32)+ease(t,331,336,47)-ease(t,376,392,70)+ease(t,586,596,62)}
+  return 31-ease(t,55,59,42)+ease(t,76,80,62)-ease(t,275,296,13)-ease(t,333,337,85)+ease(t,379,388,64)+ease(t,590,597,26)
+ }
+ if z{return -30+ease(t,97,102,80)-ease(t,112,118,88)+ease(t,157,178,51)-ease(t,256,279,40)+ease(t,316,324,61)-ease(t,370,377,78)+ease(t,485,498,30)+ease(t,605,617,13)}
+ return -37+ease(t,102,105,38)-ease(t,119,123,50)+ease(t,249,254,53)-ease(t,275,279,44)+ease(t,353,361,55)-ease(t,372,377,69)+ease(t,598,616,21)
+}
+fn brow(t,k){
+ if k==0{return 520+arc(t,60,90,390)-arc(t,129,165,772)-arc(t,260,330,1114)+ease(t,334,365,578)-ease(t,591,619,1406)}
+ return 851+arc(t,109,137,378)-arc(t,190,228,1845)-arc(t,254,323,1278)+ease(t,371,411,503)-ease(t,453,494,2549)+ease(t,580,594,2311)-ease(t,604,633,1460)
+}
+fn joy(t,k){
+ if k==0{return -43+ease(t,85,118,69)+ease(t,228,253,45)-ease(t,322,368,130)+ease(t,595,621,139)}
+ return -35+ease(t,244,270,109)-ease(t,335,376,150)+ease(t,587,620,145)
+}
+fn flare(t,k){
+ if t>=684{return 0}
+ if k==0{
+  h=920+sn(t*2197,46)+sn(t*4611,63)-arc(t,59,73,269)
+  h-=arc(t,195,205,266)+arc(t,224,247,328)+ease(t,245,333,155)
+  h-=ease(t,346,372,614)
+  if t>=372 and t<558{return 0}
+  if t>=558 and t<561{return 223}
+  if t>=561 and t<576{return 0}
+  if t>=576{return 174+ease(t,576,582,454)+arc(t,579,591,328)+sn(t*3563,51)}
+  return h
+ }
+ if t<231{return 0}
+ return 95+ease(t,231,239,960)+arc(t,235,247,330)+sn(t*3510,45)+sn(t*1300,75)-arc(t,343,390,535)-arc(t,556,588,316)
+}
+fn drift(t,k){
+ a=sn(t*2014+k*713,520)+sn(t*4472,311)
+ a+=arc(t,58,72,1912)+arc(t,338,357,1832)+arc(t,352,381,5103)
+ if k==0{return a+arc(t,171,205,1097)+arc(t,209,243,1367)}
+ return a-arc(t,524,599,1635)
+}

@@ -1,0 +1,95 @@
+#!/bin/sh
+# Launcher. It invokes the language tools and Blender from this folder.
+set -eu
+cd "$(dirname "$0")"
+mkdir -p bench stage print rush positive qaout evidence
+case "${1:-check}" in
+ screen)
+  test -f "${2:?Give the path to the film}" || exit 1
+  cp "$2" bench/sample.mp4
+  ./studio stage
+  ./H run src/clock.txt --memory 536870912 bench/sample.mp4 =60 =show >evidence/clock.log
+  test "$(grep -c ' 60000 ms$' evidence/clock.log)" = 5
+  cat evidence/clock.log
+  ./decode bench/sample.mp4 60
+  grep -q '^REOPENED 1440 1440 24.0 960 540' bench/decode.log
+  ./cadence 1440 >evidence/cadence.log
+  cat evidence/cadence.log
+  ./shoot 155 155 8
+  ./HP run bench/glass.hb --allow functions rush/f0155.tga =155 >positive/f0155.tga
+  ./calibrate
+  ./HP run src/difference.txt bench/normalx.tga bench/flatx.tga bench/darkx.tga >evidence/light.csv
+  ./relief bench/sample.mp4
+  for i in 0 1 2 3 4; do
+   ./H run src/rushes.txt --read . =qaout "=$i" >bench/d${i}x.tga
+  done
+  bench/open d0 d1 d2 d3 d4
+  cp bench/d?x.png evidence/
+  echo "Screen check complete"
+  ;;
+ tools)
+  ./Canary make src/hearth.can -o hearth.canary
+  ./Canary humboldt hearth.canary Humboldt/humboldt -o H
+  ./polish
+  ./Canary check bench/print.canary
+  ./HP make src/glass.txt bench/glass.hb
+  ./HP code bench/glass.hb bench/glass.eh
+  ;;
+ check)
+  ./studio tools
+  ./H make src/motion.txt bench/motion.hb
+  ./H code bench/motion.hb bench/motion.eh
+  ./H make src/build.txt bench/room.hb
+  ./H code bench/room.hb bench/room.eh
+  ./H run src/marks.txt --allow functions >bench/wicks
+  ./sound.sh
+  ./H run src/meter.txt --allow functions stage/Casement.wav
+  ./H run bench/room.hb =30 >bench/stage.bpy
+  ./H run bench/motion.hb --allow functions =216 =240 >bench/reel9.py
+  sha256sum -c Baseline.sha256
+  ./receive >evidence/profile.log
+  cat evidence/profile.log
+  ;;
+ stage)
+  ./studio check
+  ./build 30
+  ./card
+  ./inspect >evidence/stage.log
+  ./pack
+  ./checkpack >evidence/packed.log
+  cat evidence/stage.log evidence/packed.log
+  ;;
+ print)
+  ./shoot 1 491 8
+  ./shoot 493 863 8
+  ./shoot 865 1367 8
+  ./studio finish
+  ;;
+ finish)
+  ./print-film
+  ./splice 720
+  ./studio audit
+  ;;
+ audit)
+  ./decode print/A-Little-Longer.mp4 60
+  ./gate 720 >evidence/picture.log
+  cat evidence/picture.log
+  ./cadence 1440 >evidence/cadence.log
+  cat evidence/cadence.log
+  ./H run src/edge.txt --read . bench/beats =positive >evidence/framing.csv
+  ./challenges =1440 >evidence/adverse.log
+  cat evidence/adverse.log
+  ;;
+ art)
+  ./front 100 24
+  cp bench/coverx.png print/A-Little-Longer-Poster.png
+  ./plate
+  ;;
+ calibration)
+  ./calibrate
+  ./HP run src/difference.txt bench/normalx.tga bench/flatx.tga bench/darkx.tga >evidence/light.csv
+  cat evidence/light.csv
+  ./relief print/A-Little-Longer.mp4
+  ;;
+ *) echo 'Use screen, check, stage, print, finish, audit, art or calibration' >&2; exit 2 ;;
+esac

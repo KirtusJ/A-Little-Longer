@@ -1,0 +1,31 @@
+use math
+# Colours in the TGA are BGR. Bounds are bottom up.
+fn box(x,y,u,v){b=list(4) b[0]=x b[1]=y b[2]=u b[3]=v return b}
+fn result(a,b,c,r){
+ n=0 s=0 q=0 u=0 hits=0
+ for j in r[1] .. r[3]{
+  for i in r[0] .. r[2]{
+   p=18+3*(960*j+i)+c
+   s+=a[p] q+=b[p]
+   k=a[p] k-=b[p] if k<0{k=-k}
+   u+=k
+   hits+=k>6
+   n+=1
+  }
+ }
+ put(decimal(s*100/n),44,decimal(q*100/n),44,decimal(u*100/n),44,decimal(hits),44,decimal(n),10)
+}
+fn area(a,b,id,r){
+ for k in 0 .. 3{
+  put(id,44,"RGB"[k],44)
+  result(a,b,2-k,r)
+ }
+}
+fn main(positive,flat,dark){
+ put("region,channel,release_x100,control_x100,mean_abs_delta_x100,delta_over_6,pixels\n")
+ area(positive,dark,"practicals_face",box(350,55,640,286))
+ area(positive,dark,"practicals_window",box(25,340,200,520))
+ area(positive,flat,"fingerprint_chin",box(419,0,594,71))
+ area(positive,flat,"fingerprint_brow",box(396,208,618,301))
+ area(positive,flat,"fingerprint_window",box(25,340,200,520))
+}

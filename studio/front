@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+./H run src/front.txt >bench/cover.bpy
+blender -b stage/Window.blend -t 3 --python-exit-code 1 --python bench/cover.bpy --python-expr "import bpy as B;s=B.context.scene;s.render.resolution_percentage=$1;s.cycles.samples=$2" -o "$PWD/bench/poster" -F RAWTGA -f 171 >bench/poster.log 2>&1 || { tail -12 bench/poster.log; exit 1; }
+./HP run bench/glass.hb --allow functions bench/poster0171.tga =171 >bench/coverx.tga
+bench/open cover

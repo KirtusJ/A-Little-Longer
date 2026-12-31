@@ -1,0 +1,8 @@
+# Ask the loaded Blender data for the evaluated pose at each frame.
+fn main(){
+ put("import bpy as B\nfrom bpy_extras.object_utils import world_to_camera_view as view\nS=B.context.scene\nD=B.data.objects\n")
+ put("print('COUNTS',len(S.timeline_markers),len(B.data.actions),len(D),len(B.data.materials))\n")
+ put("for f in range(1,1369):\n S.frame_set(f)\n print('BEAT',f,end=' ')\n")
+ put(" for prefix in ('Honey.','Reed.'):\n  o=D[prefix+'Fire']\n  p=view(S,S.camera,o.matrix_world.translation)\n  w=D[prefix+'Braid']\n  q=w.matrix_world@w.data.splines[0].bezier_points[-1].co\n")
+ put("  print(round(1000*o.scale.z),round(1000*D[prefix+'Glow'].data.energy),round(1000*D[prefix+'Bounce'].data.energy),round(p.x*1000),round(p.y*1000),round(1000*q.x),round(1000*q.z),round(1000*o.location.x),round(1000*o.location.z),end=' ')\n print()\n")
+}

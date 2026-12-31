@@ -1,0 +1,66 @@
+use math
+fn samples(w){
+ if w[0:4]!="RIFF" or w[8:12]!="WAVE" or get2(w,20)!=1 or get2(w,22)!=2 or get4(w,24)!=48000 or get2(w,34)!=16{stop("not stereo PCM")}
+ at=12
+ while at+8<=len(w){
+  size=get4(w,at+4)
+  if w[at:at+4]=="data"{return w[at+8:at+8+size]}
+  at+=8+size+size%2
+ }
+ stop("data missing")
+}
+fn error(a,b,t,d){
+ z=0
+ for j in 0 .. 530{
+  p=(t+j*7)*4
+  q=signed(get2(a,p),16)-signed(get2(b,p+d*4),16)
+  z+=q*q
+ }
+ return z
+}
+fn alignment(a,b,t){
+ best=20000000000000 at=0
+ for i in 0 .. 4609{
+  d=i-2304
+  v=error(a,b,t,d)
+  if v<best{at=d best=v}
+ }
+ put("sample ",decimal(t)," offset ",decimal(at),"\n")
+ return at
+}
+fn power(a,b,c){
+ seg=0 lost=0
+ sum=0 ref=0
+ for j in 0 .. len(b)/4{
+  x=signed(get2(a,4*j+2*c),16)
+  y=signed(get2(b,4*j+2*c),16)
+  ref+=x*x
+  seg+=x*x lost+=(x-y)*(x-y)
+  if j%4800==4799{
+   if seg>480000 and lost>seg/7{stop("local dropout or distortion ch ",decimal(c)," at tenth ",decimal(j/4800))}
+   seg=0 lost=0
+  }
+  sum+=(x-y)*(x-y)
+ }
+ if ref==0{stop("missing reference")}
+ put("channel ",decimal(c)," error ppm ",decimal(sum*100000/ref*10),10)
+ if sum>ref/9{stop("bad channel")}
+}
+fn main(orig,print,secs){
+ a=samples(orig) b=samples(print)
+ n=192000*number(secs)
+ if len(b)<n or len(b)>=n+4096{stop("wrong duration ",decimal(len(b)))}
+ put("Decoded frames ",decimal(len(b)/4)," peak ",decimal(host(5,"crest",b)),10)
+ b=b[0:n]
+ at=absval(alignment(a,b,34560))
+ if number(secs)==60{
+  for j in 0 .. 3{
+   t=923800
+   if j==1{t=1487400}
+   if j==2{t=2303200}
+   at+=absval(alignment(a,b,t))
+  }
+ }
+ if at!=0{stop("check sync")}
+ power(a,b,0) power(a,b,1)
+}

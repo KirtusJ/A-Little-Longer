@@ -1,0 +1,2 @@
+humboldt: src/relief.txt stopped at offset 596: shot mismatch
+line 28: if s[0]>64*16*n{stop("shot mismatch")}

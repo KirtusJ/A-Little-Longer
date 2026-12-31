@@ -1,0 +1,44 @@
+use math
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn frame(dir,i){
+ a=read(join(dir,"/d",pad(i),".tga"))
+ if kind(a)==0 or len(a)<518418{stop("missing ",decimal(i))}
+ return a
+}
+fn proxy(b,i){return b[i]+2*b[i+1]+b[i+2]}
+fn distance(a,b){
+ z=0
+ for j in 0 .. 5400{
+  i=18+4*(j*24+j%23)
+  z+=absval(proxy(a,i)-proxy(b,i))
+ }
+ return z*1000/(5400*4)
+}
+fn pair(dir,i,test,s){
+  prev=frame(dir,2*i)
+  f=2*i+1
+  a=frame(dir,f)
+  b=frame(dir,f+1)
+  if test=="extra" and f==83{a=prev}
+  if test=="jump" and f==91{b=frame(dir,117)}
+  h=distance(a,b)
+  m=distance(prev,a)
+  s[0]+=h s[1]+=m s[2]+=h<m
+  s[3]=maxv(s[3],h) s[4]=minv(s[4],m)
+}
+fn main(dir,end1,test){
+ stopat=minv(number(end1),1340)
+ s=list(5) for j in 0 .. 5{s[j]=0}
+ s[4]=100000
+ for i in 9 .. stopat/2{pair(dir,i,test,s)}
+ n=stopat/2-9
+ put("Luma proxy in thousandths of a code value. ",decimal(n)," pairs plus preceding boundaries.\n")
+ put("Within mean ",decimal(s[0]/n)," max ",decimal(s[3])," across mean ",decimal(s[1]/n)," min ",decimal(s[4]),".\n")
+ put("Boundary change larger ",decimal(s[2])," times.\n")
+ if s[3]>2400 or s[4]==0{stop("bad pair")}
+}

@@ -1,0 +1,10 @@
+use keys
+fn main(count){
+ blank() palette() pair() studio() room() smoke() wet()
+ put("import os\nhome=os.getcwd()\n")
+ for i in 0 .. number(count){
+  put("B.ops.script.python_file_run(filepath=home+'/bench/reel") n(i) put(".py')\n")
+ }
+ put("for act in B.data.actions:\n for cr in act.fcurves:\n  cr.keyframe_points.foreach_set('interpolation',[0]*len(cr.keyframe_points))\n  cr.update()\n")
+ put("S.render.resolution_x=960\nS.render.resolution_y=540\nS.render.image_settings.file_format='TARGA_RAW'\nS.frame_set(1)\nS.render.filepath='//frames/f'\nB.context.preferences.filepaths.save_version=0\nB.ops.wm.save_as_mainfile(filepath=home+'/stage/Window.blend')\n")
+}

@@ -1,0 +1,7 @@
+fn main(w,d){
+ i=number(d)*192000+44
+ out=join(w[0:44],w[i:i+192000*4])
+ set4(out,4,len(out)-8)
+ set4(out,40,len(out)-44)
+ put(out)
+}

@@ -1,0 +1,35 @@
+
+# Symmetric three-tap strip. Strong discontinuities retain their centres.
+fn silk(a: read u8[n], n, b: write u8[m], m, params) -> size
+    step = params >> 8
+    fall: u32 = params
+    fall &= 255
+    i = 0
+  link more
+    if i >= n -> done
+    if i >= m -> done
+    v: i32 = a[i]
+    if i < step -> edge
+    j = i + step
+    if j >= n -> edge
+    if j < i -> edge
+    y: i32 = a[j]
+    j = i - step
+    x: i32 = a[j]
+    d: i32 = x - y
+    if d >= 0 -> up
+    d *= -1
+  link up
+    t: u32 = d
+    if t >= fall -> edge
+    x += y
+    x += v
+    x += v
+    x += 2
+    v = x >> 2
+  link edge
+    b[i] = v
+    i += 1
+    -> more
+  link done
+    return i

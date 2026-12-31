@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+mkdir -p bench/profiles
+for source in src/*.txt; do
+ if grep -q '^fn main(' "$source"; then
+  file="bench/profiles/$(basename "$source" .txt).eh"
+  ./HP code "$source" "$file"
+  response=$(./H run Humboldt/src/eh02.hb "$file")
+  test "$response" = 1
+  echo "$file EH02 accepted"
+ fi
+done
+head -c 1 bench/profiles/build.eh >bench/fragment
+response=$(./H run Humboldt/src/eh02.hb bench/fragment)
+test "$response" != 1
+echo "Incomplete control rejected ($response)"

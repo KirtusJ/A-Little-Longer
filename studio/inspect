@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+mkdir -p bench evidence
+./H run src/readback.txt >bench/readback.bpy
+blender -b stage/Window.blend -t 2 --python-exit-code 1 --python bench/readback.bpy >bench/readback.log 2>&1
+grep '^BEAT ' bench/readback.log >bench/beats
+./H make src/inspect.txt bench/exam.hb
+./H code bench/exam.hb bench/exam.eh
+grep '^COUNTS ' bench/readback.log
+./H run bench/exam.hb --allow functions bench/beats
+for fault in off camera detached late miss drift ghost; do
+ if ./H run bench/exam.hb --allow functions bench/beats "=$fault" >bench/fault 2>&1; then
+  echo "Accepted damaged pose log $fault"; exit 1
+ fi
+ printf 'Rejected %s  ' "$fault"
+ head -1 bench/fault
+done

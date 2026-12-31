@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+./H run src/reopen.txt "=$1" >bench/measure.bpy
+blender -b -t 3 --factory-startup --python-exit-code 1 --python bench/measure.bpy -o "$PWD/bench/full" -F RAWTGA -f "${2:-155}" >bench/relieflog 2>&1
+a=bench/normalx.tga
+b=bench/flatx.tga
+./H run src/relief.txt "$a" "$b" "$a" >evidence/relief-reference.csv
+if ./H run src/relief.txt "$a" "$b" "$b" >evidence/relief-control.log 2>&1; then exit 1; fi
+grep -q "relief uncertain" evidence/relief-control.log
+echo "Rejected flat control"
+./H run src/relief.txt "$a" "$b" "bench/full$(printf %04d "${2:-155}").tga" >evidence/relief.csv
+cat evidence/relief.csv

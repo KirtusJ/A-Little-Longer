@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+mkdir -p positive
+i=${1:-1}
+last=${2:-1367}
+while [ "$i" -le "$last" ]; do
+ frame=$(printf "f%04d.tga" "$i")
+ if ! test -f positive/$frame; then
+  while ! test -f rush/$frame || test "$(wc -c <rush/$frame)" -lt 1555218 ; do sleep 1; done
+  ./HP run bench/glass.hb --allow functions rush/$frame "=$i" >positive/$frame.tmp
+  mv positive/$frame.tmp positive/$frame
+ fi
+ i=$((i+2))
+done
+date -u

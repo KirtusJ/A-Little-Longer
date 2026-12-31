@@ -1,0 +1,93 @@
+use math
+# The print is BGR. Light bleeds from the warm wax core into the emulsion.
+fn smooth(a,b,k,n){
+ if host(5,"silk",a,b,k*256+n)!=len(a){stop("plane length")}
+}
+fn spot(a,w,x,y){
+ s=0
+ for i in y*8 .. y*8+8{
+  off=i*w+x*8
+  for j in 0 .. 8{
+   p=3*(off+j)
+   red=a[p+2]
+   s+=maxv(0,minv(3*red-615,2*a[p+1]-183))
+  }
+ }
+ return s/32
+}
+fn shine(a,w,h){
+ width=w/8+2 rows=h/8+2
+ s=bytes(width*rows) b=bytes(len(s))
+ for j in 0 .. rows-2{
+  for i in 0 .. width-2{
+   s[(j+1)*width+i+1]=minv(255,spot(a,w,i,j))
+  }
+ }
+ for j in 0 .. 4{smooth(s,b,1,255) smooth(b,s,width,255)}
+ c=join(s)
+ for j in 0 .. 10{smooth(c,b,4,255) smooth(b,c,width*4,255)}
+ for j in 0 .. 4{smooth(c,b,1,255) smooth(b,c,width,255)}
+ for j in 0 .. len(c){c[j]=(s[j]*8+c[j]*12)/20}
+ return c
+}
+fn interp(b,w,x,y){
+ p=(y/8)*w+x/8
+ i=x%8 j=y%8
+ top=b[p]*(8-i)+b[p+1]*i
+ bot=b[p+w]*(8-i)+b[p+w+1]*i
+ return (top*(8-j)+bot*j)/8
+}
+fn main(img,frame){
+ w=get2(img,12) h=get2(img,14)
+ if img[2]!=2 or img[16]!=24 or w*h*3+18>len(img){stop("uncompressed 24 bit TGA required")}
+ raw=img[18:18+w*h*3]
+ a=bytes(len(raw)) b=bytes(len(raw))
+ smooth(raw,b,3,246) smooth(b,a,3*w,247)
+ smooth(a,b,3,69) smooth(b,a,3*w,69)
+ smooth(a,b,6,18) smooth(b,a,6*w,18)
+ sm=bytes(len(a))
+ smooth(a,b,9,255) smooth(b,sm,9*w,255)
+ s=shine(a,w,h)
+ put(img[0:18])
+ r=list(5) r[1]=h r[2]=s r[4]=number(frame)
+ for j in 0 .. h{
+  r[0]=j r[3]=seed(j*665+number(frame)*1452)
+  printline(a,sm,w,r)
+ }
+}
+fn tint(u,b,c,v){
+ z=u+(u-b)*55/100
+ q=v[0]*(5+18*c)/150
+ return clip(z*v[1]*(1000-v[3]*c)/1024000+v[2]+q*(270-u)/260+(5-2*c)*maxv(0,75-u)/75,0,255)
+}
+fn illuminate(x,w,r,v){
+ h=r[1] y=r[0]
+ x2=(2*x-w)*975/w y2=(2*y-h)*700/h
+ dist=(x2*x2+y2*y2)/1024
+ v[0]=interp(r[2],w/8+2,x+4,y+4)
+ v[1]=1093-dist*dist/5300
+ v[3]=cold(r[4],x,w)
+ r[3]=seed(r[3])
+ v[2]=((r[3]>>21)&7)+((r[3]>>11)&7)-7
+}
+fn printline(a,b,w,r){
+ scratch=bytes(3*w)
+ v=list(4)
+ for x in 0 .. w{
+  illuminate(x,w,r,v)
+  i=(r[0]*w+x)*3
+  for c in 0 .. 3{
+   scratch[x*3+c]=tint(a[i+c],b[i+c],c,v)
+  }
+ }
+ put(scratch)
+}
+# Cool only the extinguished side. Follow the cut when the camera moves closer.
+fn cold(f,x,w){
+ if f<745 or f>=1153{return 0}
+ if f<757{return ease(f,744,750,108)*(1000-soft(x,w/3,w*2/3))/1000}
+ if f<865{return 141+arc(f,757,859,16)}
+ if f<967{return 22}
+ if f<1069{return 95*(1000-soft(x,w/3,w*3/4))/1000}
+ return 40-arc(f,1115,1125,32)
+}

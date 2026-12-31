@@ -1,0 +1,58 @@
+use math
+fn unpack(row){
+ p=5 a=list(19)
+ for i in 0 .. 19{
+  q=find(row,32,p)
+  if q==len(row){stop("short record")}
+  a[i]=number(row[p:q]) p=q+1
+ }
+ return a
+}
+fn ison(r,k){
+ p=1+k*9
+ scale=r[p] g=r[p+1] b=r[p+2]
+ if scale<=1{
+  if g!=0 or b!=0{stop("phantom light")}
+  return 0
+ }
+ if g!=scale*46 or b!=scale*24{stop("incorrect illumination ",decimal(r[0]))}
+ return 1
+}
+fn inshot(r,k){
+ i=4+9*k
+ return r[i]>20 and r[i]<980 and r[i+1]>20 and r[i+1]<980
+}
+fn inspect(r,t){
+ state=ison(r,0)+2*ison(r,1)
+ if state!=host(5,"lights",t){stop("wrong state ",decimal(t))}
+ if (t==231 or t==558 or t==576 or t==372 or t==657) and (not inshot(r,0) or not inshot(r,1)){stop("missed wick ",decimal(t))}
+ if t==231 or t==576{
+  x=absval(r[6]-r[15]) z=r[16]-r[7]
+  if x>44 or (t==231 and (z<280 or z>442)) or (t==576 and absval(z)>70){stop("missed transfer")}
+  if r[0]%2==1{put("Transfer ",decimal(t)," x offset ",decimal(x)," z offset ",decimal(z),10)}
+ }
+ return maxv(maxv(absval(r[6]-r[8]),absval(r[7]-r[9])),maxv(absval(r[15]-r[17]),absval(r[16]-r[18])))
+}
+fn main(data1,fault){
+ p=0 f=0 last=list(19) high=0
+ while p<len(data1){
+  q=find(data1,10,p) r=unpack(data1[p:q]) p=q+1
+  f+=1
+  if f==463 and kind(fault)==2{
+   if fault=="off"{r[10]=1 r[11]=0 r[12]=0}
+   if fault=="camera"{r[4]=1207}
+   if fault=="detached"{r[8]+=400}
+   if fault=="late"{r[0]+=1}
+   if fault=="miss"{r[6]+=110}
+  }
+  if f==100 and kind(fault)==2 and fault=="drift"{r[3]+=266}
+  if f==18 and kind(fault)==2 and fault=="ghost"{r[11]=200}
+  if f!=r[0]{stop("wrong clock")}
+  high=maxv(inspect(r,(f-1)/2),high)
+  if high>9{stop("floating flame ",decimal(f)," ",decimal(high))}
+  if f%2==0{for j in 1 .. 19{if r[j]!=last[j]{stop("broken hold")}}}
+  last=r
+ }
+ if f!=1368{stop("incomplete")}
+ put("Pass. ",decimal(f)," evaluated frames. 684 paired holds. Maximum component offset at wick tip ",decimal(high)," thousandths.\n")
+}

@@ -1,0 +1,28 @@
+air(bytes in 4s, changed, u32) -> u64
+lights(u64) -> u64
+crest(bytes in 2s) -> u64
+silk(bytes, bytes, changed, u64) -> u64
+accepted
+bench/glass.hb: 1554 bytes
+bench/motion.hb: 5842 bytes
+bench/room.hb: 13215 bytes
+bench/rain.hb: 3162 bytes
+Peak 21585
+1134 1201 1100 889 888 1976 1656 1036 739 817 
+1098 1468 1739 1919 1587 1369 2316 1452 1549 3016 
+1150 2251 943 1096 807 835 1114 2689 1543 3716 
+4385 2892 249 189 739 188 292 649 1377 1094 
+2023 1152 1075 2019 2317 680 2266 1888 2573 544 
+707 1883 958 756 1049 769 783 1161 843 333 
+bench/motion.hb: OK
+bench/motion.eh: OK
+bench/glass.hb: OK
+bench/glass.eh: OK
+bench/rain.hb: OK
+bench/rain.eh: OK
+bench/room.hb: OK
+bench/room.eh: OK
+bench/wicks: OK
+bench/stage.bpy: OK
+bench/reel9.py: OK
+stage/Casement.wav: OK

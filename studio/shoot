@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+date -u
+blender -b stage/Window.blend -t 8 --python-expr "import bpy as B;B.context.scene.cycles.samples=$3" -o "$PWD/rush/f" -F RAWTGA -s "$1" -e "$2" -j 2 -a >bench/rush$1.log 2>&1
+tail -4 bench/rush$1.log
+date -u

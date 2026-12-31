@@ -1,0 +1,19 @@
+fn minv(a,b){if a<b{return a}return b}
+fn maxv(a,b){if a>b{return a}return b}
+fn absval(x){if x<0{return -x}return x}
+fn clip(x,a,b){return minv(maxv(x,a),b)}
+fn ramp(t,a,b){return clip((t-a)*1000/(b-a),0,1000)}
+fn soft(t,a,b){x=ramp(t,a,b) return x*x*(3000-2*x)/1000000}
+fn ease(t,a,b,s){return s*soft(t,a,b)/1000}
+fn arc(t,a,b,s){return s*(soft(t,a,(a+b)/2)-soft(t,(a+b)/2,b))/1000}
+fn sin(x){
+ x=((x%36000)+36000)%36000
+ s=1
+ if x>=18000{s=-1 x-=18000}
+ u=x*(18000-x)
+ return s*40000*u/(405000000-u)
+}
+fn sn(a,r){return sin(a)*r/10000}
+fn cs(a,r){return sn(a+9000,r)}
+fn seed(x){return ((x*1664525+1013904223)&2147483647)}
+fn rand(x,n){return seed(seed(x)+3458)%n}

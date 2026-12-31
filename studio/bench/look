@@ -1,0 +1,4 @@
+#!/bin/sh
+set -eu
+./HP run src/sheet.txt --read positive "=$1" >bench/"$2"x.tga
+bench/open "$2"

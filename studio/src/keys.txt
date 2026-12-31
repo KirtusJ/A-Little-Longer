@@ -1,0 +1,64 @@
+use photography, room
+fn key(path){put("o.keyframe_insert(data_path='",path,"',frame=T)\n")}
+fn animate(t,k){
+ select(k,"Torso") angles(0,bow(t,k),0) scale(1000,1000,stretch(t,k))
+ key("scale") key("rotation_euler")
+ select(k,"Thread") scale(wx(t,k)*1000/wx(0,k),1000,(wz(t,k)-hgt(k)+65)*1000/(wz(0,k)-hgt(k)+65))
+ key("scale")
+ a=flare(t,k)
+ x=tipx(t,k) z=tipz(t,k)
+ select(k,"Fire") locate(x,-40,z) angles(0,drift(t,k),0)
+ scale(maxv(1,a),maxv(1,a),maxv(1,a))
+ key("scale") key("location") key("rotation_euler")
+ select(k,"Glow") locate(x+sn(drift(t,k),a/5),-222,z+a/6) energy(a*46)
+ key("location") put("o=o.data\n") key("energy")
+ select(k,"Bounce") locate(x,-963,z-91) energy(a*24)
+ key("location") put("o=o.data\n") key("energy")
+ select(k,"Mouth") scale(1000,1000,joy(t,k)*15) key("scale")
+ for j in 0 .. 2{
+  u=shut(t,k,j)
+  select(k,name("Eye",j)) scale(1000,maxv(5,1000-u*u/1000),maxv(1,1000-u)) key("scale")
+  select(k,name("Look",j)) locate(glance(t,k,0)+(1-2*j)*10,-95,glance(t,k,1)) key("location")
+  select(k,name("Brow",j)) angles(0,(j*2-1)*(410+brow(t,k)*9/10),0) key("rotation_euler")
+  v=shut(t,k,j)
+  locate((j*2-1)*(202-26*k),-mass(k)-14,230+arc(t,226,275,37)+arc(t,370,393,33)-v*52/1000+sn(610*t+j*3700,6))
+  key("location")
+ }
+}
+fn smoke(){
+ firemat("silver",vec(215,271,282),430)
+ group("Curl","",vec(0,0,0))
+ tube(tri("Cinder","","silver"),four(vec(0,0,0),vec(49,0,140),vec(147,0,201),vec(183,0,323)),16)
+ put("o.parent=D['Curl']\nu.bezier_points[0].radius=.21\nu.bezier_points[2].radius=.6\nu.bezier_points[3].radius=.08\n")
+ tube(tri("Spent coil","Curl","silver"),four(vec(183,0,323),vec(144,0,436),vec(228,0,550),vec(237,0,628)),9)
+ put("u.bezier_points[0].radius=.12\nu.bezier_points[3].radius=.15\n")
+}
+fn wet(){
+ for j in 0 .. 8{
+  bead(tri(name("Runoff",j),"","watery"),vec(0,0,0),vec(23,17,111))
+  angles(0,700,0)
+ }
+}
+fn drafts(t){
+ put("o=D['Curl']\n")
+ v=soft(t,371,382)-soft(t,385,405)
+ locate(tipx(t,0)+ease(t,375,407,385),-40,tipz(t,0)+ease(t,379,405,1020))
+ scale(v,v,v) angles(0,arc(t,369,400,2120),0)
+ key("location") key("scale") key("rotation_euler")
+ for j in 0 .. 8{
+  q=(t*24+rand(148*j,4000)+ease(t,330,375,410))%4320
+  position(name("Runoff",j),-3900+j*920+q/9,3114,4530-q)
+  put("o=D['Runoff") n(j) put("']\n") key("location")
+ }
+}
+fn expose(t){
+ put("T=") n(1+2*t) put(10)
+ if t==0 or shot(t)!=shot(t-1){
+  put("S.timeline_markers.new('Setup ") n(shot(t)) put("',frame=T)\n")
+ }
+ animate(t,0) animate(t,1) drafts(t)
+ take(t,0)
+ key("location") key("rotation_euler")
+ put("o=o.data\n") key("lens")
+ put("o=o.dof\n") key("focus_distance")
+}

@@ -1,0 +1,16 @@
+region,channel,release_x100,control_x100,mean_abs_delta_x100,delta_over_6,pixels
+practicals_face,R,11705,6512,5204,55541,66990
+practicals_face,G,6994,4432,2568,45527,66990
+practicals_face,B,3026,2426,813,17811,66990
+practicals_window,R,967,756,211,14,31500
+practicals_window,G,3852,3765,88,0,31500
+practicals_window,B,5568,5529,42,1,31500
+fingerprint_chin,R,8382,8493,267,1622,12425
+fingerprint_chin,G,4434,4480,128,195,12425
+fingerprint_chin,B,832,788,83,219,12425
+fingerprint_brow,R,19147,19218,151,1324,20646
+fingerprint_brow,G,13108,13190,130,1038,20646
+fingerprint_brow,B,7562,7654,176,1829,20646
+fingerprint_window,R,967,967,0,0,31500
+fingerprint_window,G,3852,3852,0,0,31500
+fingerprint_window,B,5568,5568,0,0,31500

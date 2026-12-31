@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+blender -b -t 3 --factory-startup --python-expr "import bpy as B,sys,os
+for f in sys.argv[sys.argv.index('--')+1:]:
+ im=B.data.images.load(os.path.abspath('bench/'+f+'x.tga'))
+ print(im.size[:])
+ im.filepath_raw=os.path.abspath('bench/'+f+'x.png')
+ im.file_format='PNG'
+ im.save()" -- "$@" >bench/viewlog

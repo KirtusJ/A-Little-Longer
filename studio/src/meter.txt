@@ -1,0 +1,16 @@
+fn main(w){
+ if len(w)!=11520044 or w[0:4]!="RIFF" or get4(w,24)!=48000 or get2(w,22)!=2{stop("format")}
+ put("Peak ",decimal(host(5,"crest",w[44:len(w)])),10)
+ for t in 0 .. 60{
+  sum=0 side=0
+  for j in 0 .. 48000{
+   i=44+(t*48000+j)*4
+   a=signed(get2(w,i),16) b=signed(get2(w,i+2),16)
+   sum+=a*a+b*b side+=(a-b)*(a-b)
+  }
+  m=1
+  for j in 0 .. 21{m=(m+sum/96000/m)/2}
+  put(decimal(m),32)
+  if t%10==9{put(10)}
+ }
+}

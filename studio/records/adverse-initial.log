@@ -1,0 +1,5 @@
+Rejected mono  humboldt: src/hearing.txt stopped at offset 803: local dropout or distortion ch 1 at tenth 0
+Rejected delay  humboldt: src/hearing.txt stopped at offset 397: check sync
+Rejected repeat  humboldt: bench/verdict.hb stopped at offset 338: frame sequence 1
+Rejected length  humboldt: bench/verdict.hb stopped at offset 690: a place, size or value outside its limits: a byte is 0 to 255, and a place is not behind the end
+Rejected wash  humboldt: bench/verdict.hb stopped at offset 486: fade in

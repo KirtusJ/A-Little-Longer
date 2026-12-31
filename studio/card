@@ -1,0 +1,5 @@
+#!/bin/sh
+set -eu
+./H run src/type.txt >bench/title.bpy
+blender -b -t 3 --factory-startup --python-exit-code 1 --python bench/title.bpy -o "$PWD/bench/card" -F RAWTGA -f 1 >bench/cardlog 2>&1 || tail -12 bench/cardlog
+./HP run bench/glass.hb --allow functions bench/card0001.tga =684 >positive/card.tga

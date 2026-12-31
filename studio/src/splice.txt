@@ -1,0 +1,32 @@
+use math
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn filename(t){
+ if t>=684{return "card.tga"}
+ return join("f",pad(t*2+1),".tga")
+}
+fn fade(frame,amount){
+ put("v.blend_alpha=",decimal(amount),"\nv.keyframe_insert(data_path='blend_alpha',frame=",decimal(frame),")\n")
+}
+fn main(count){
+ n=number(count)
+ if n<1 or n>720{stop("duration")}
+ put("import bpy as B,os\nB.ops.wm.read_factory_settings(use_empty=True)\nS=B.context.scene\nP=os.getcwd()\nB.context.preferences.system.memory_cache_limit=224\n")
+ put("S.render.fps=24\nS.render.fps_base=1.0\nS.frame_start=1\nS.frame_end=",decimal(n*2),"\n")
+ put("S.render.resolution_x=960\nS.render.resolution_y=540\nS.render.resolution_percentage=100\nS.view_settings.view_transform='Standard'\nS.view_settings.look='None'\n")
+ put("E=S.sequence_editor_create()\nv=E.sequences.new_image('Twos',P+'/positive/f0001.tga',channel=1,frame_start=1)\n")
+ for i in 1 .. n*2{put("v.elements.append('",filename(i/2),"')\n")}
+ put("print('SEQUENCE',len(v.elements),v.frame_duration,v.frame_final_duration)\nv.blend_type='ALPHA_OVER'\n")
+ fade(1,0) fade(18,1)
+ if n==720{
+  fade(1340,1) fade(1367,0) fade(1369,0) fade(1379,1)
+  fade(1423,1) fade(1440,0)
+ }
+ put("a=E.sequences.new_sound('Casement',P+'/stage/Casement.wav',channel=2,frame_start=1)\n")
+ put("S.render.use_sequencer=True\nS.render.image_settings.file_format='FFMPEG'\nF=S.render.ffmpeg\nF.format='MPEG4'\nF.codec='H264'\nF.constant_rate_factor='PERC_LOSSLESS'\nF.ffmpeg_preset='GOOD'\nF.audio_codec='AAC'\nF.audio_bitrate=256\nF.audio_mixrate=48000\nF.audio_channels='STEREO'\nF.gopsize=24\nS.render.use_file_extension=False\nS.render.filepath=os.path.join(P,'print','A-Little-Longer.mp4')\n")
+ put("print('TRANSPORT',v.frame_final_duration,len(v.elements),a.frame_duration)\n")
+}

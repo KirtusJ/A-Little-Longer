@@ -1,0 +1,13 @@
+accepted, for x86-64
+
+fn air(a: write i32[n], n, seed: u32) -> u64
+  # 132 bytes, always ends, up to 24 bytes of stack
+
+fn lights(t) -> u64
+  # 99 bytes, always ends
+
+fn crest(a: read i16[n], n) -> u64
+  # 68 bytes, always ends
+
+fn silk(a: read u8[n], n, b: write u8[m], m, params) -> u64
+  # 173 bytes, always ends, up to 40 bytes of stack

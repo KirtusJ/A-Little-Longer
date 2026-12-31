@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+for control in dark flat; do
+ ./H run src/control.txt "=$control" >bench/control.bpy
+ blender -b -t 3 stage/Window.blend --python-exit-code 1 --python bench/control.bpy -o "$PWD/bench/$control" -F RAWTGA -f 155 >bench/light.log 2>&1
+ ./HP run bench/glass.hb "bench/${control}0155.tga" =155 --allow functions >bench/"${control}x.tga"
+done
+cp positive/f0155.tga bench/normalx.tga
+bench/open normal dark flat
+cp bench/normalx.png evidence/normal.png
+cp bench/darkx.png evidence/dark.png
+cp bench/flatx.png evidence/flat.png

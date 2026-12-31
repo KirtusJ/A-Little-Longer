@@ -1,0 +1,26 @@
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn sample(out,a,j){
+ for y in 0 .. 135{
+  for x in 0 .. 240{
+   src=18+(480*(y*2+1)+x*2+1)*4
+   dst=18+((y+(2-j/4)*135)*960+(j%4)*240+x)*3
+   paste(out,dst,a[src:src+3])
+  }
+ }
+}
+fn main(dir,block){
+ out=bytes(18+3*960*405)
+ out[2]=2 set2(out,12,960) set2(out,14,405) out[16]=24
+ for j in 0 .. 12{
+  f=number(block)*288+j*24+13
+  a=read(join(dir,"/d",pad(f),".tga"))
+  if kind(a)==0{stop("missing ",decimal(f))}
+  sample(out,a,j)
+ }
+ put(out)
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+cat src/hearth.can src/print.can >bench/all.can
+./Canary make bench/all.can -o bench/print.canary
+./Canary humboldt bench/print.canary Humboldt/humboldt -o HP
+./HP functions

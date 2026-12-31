@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+for probe in mono delay; do
+ ./HP run src/damage.txt stage/Casement.wav "=$probe" >bench/probe.wav
+ if ./HP run src/hearing.txt --allow functions stage/Casement.wav bench/probe.wav =60 >bench/denial 2>&1; then echo "Accepted $probe"; exit 1; fi
+ printf 'Rejected %s  ' "$probe"
+ grep 'stopped at' bench/denial
+done
+for probe in repeat length wash; do
+ ./HP run src/damage.txt bench/decoded.csv "=$probe" >bench/probe.csv
+ if ./HP run bench/verdict.hb bench/probe.csv "$1" >bench/denial 2>&1; then echo "Accepted $probe"; exit 1; fi
+ printf 'Rejected %s  ' "$probe"
+ grep 'stopped at' bench/denial
+done

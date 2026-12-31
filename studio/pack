@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+./H run src/archive.txt >bench/archive.bpy
+blender -b stage/Window.blend -t 3 --python-exit-code 1 --python bench/archive.bpy >bench/pack.log 2>&1 || { tail -14 bench/pack.log; exit 1; }
+tail -7 bench/pack.log
+ls -lh print

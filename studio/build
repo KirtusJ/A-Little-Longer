@@ -1,0 +1,18 @@
+#!/bin/sh
+set -eu
+mkdir -p stage bench rush print
+./Canary make src/hearth.can -o hearth.canary
+./Canary humboldt hearth.canary Humboldt/humboldt -o H
+./H make src/motion.txt bench/motion.hb
+./H code bench/motion.hb bench/motion.eh
+n=0
+while [ "$n" -lt "$1" ]; do
+ ./H run bench/motion.hb --allow functions "=$((24*n))" "=$((24*n+24))" >bench/reel$n.py
+ n=$((n+1))
+done
+./H make src/build.txt bench/room.hb
+./H code bench/room.hb bench/room.eh
+./H run bench/room.hb "=$1" >bench/stage.bpy
+blender -b -t 8 --factory-startup --python-exit-code 1 --python bench/stage.bpy >bench/build.log 2>&1 || { tail -20 bench/build.log; exit 1; }
+if grep -E 'Error|Traceback' bench/build.log; then exit 1; fi
+tail -4 bench/build.log

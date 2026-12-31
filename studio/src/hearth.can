@@ -1,0 +1,69 @@
+# White air pressure through two different resonances. Signed Q15 samples.
+fn air(a: write i32[n], n, seed: u32) -> size
+    i = 0
+    slow: i32 = 0
+    mid: i32 = 0
+    fast: i32 = 0
+  link sample
+    if i >= n -> done
+    seed *= 1664525
+    seed += 1013904223
+    x: i32 = seed
+    x >>= 16
+    d: i32 = x - slow
+    d >>= 9
+    slow += d
+    d = x - mid
+    d >>= 6
+    mid += d
+    d = x - fast
+    d >>= 2
+    fast += d
+    y: i32 = mid - slow
+    y *= 5
+    d = fast >> 1
+    y += d
+    d = x >> 2
+    y += d
+    a[i] = y
+    i += 1
+    -> sample
+  link done
+    return i
+
+# Cadence in twelfths. Guard the production schedule independently.
+fn lights(t) -> size
+    if t >= 684 -> dark
+    if t < 231 -> left
+    if t < 372 -> both
+    if t < 558 -> right
+    if t < 561 -> both
+    if t < 576 -> right
+  link both
+    return 3
+  link left
+    return 1
+  link right
+    return 2
+  link dark
+    return 0
+
+# Peak of a signed stereo sample buffer
+fn crest(a: read i16[n], n) -> size
+    i = 0
+    top: i32 = 0
+  link loop
+    if i >= n -> done
+    x: i32 = a[i]
+    if x >= 0 -> pos
+    z: i32 = 0
+    x = z - x
+  link pos
+    if x <= top -> next
+    top = x
+  link next
+    i += 1
+    -> loop
+  link done
+    t: u32 = top
+    return t

@@ -1,0 +1,4 @@
+region,pixels,mse_pressed_x100,mse_flat_x100,mse_between_x100,bias_x100
+chin,12425,0,513,513,0
+brow,20646,0,914,914,0
+window,31500,0,0,0,0

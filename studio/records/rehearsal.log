@@ -1,0 +1,66 @@
+air(bytes in 4s, changed, u32) -> u64
+lights(u64) -> u64
+crest(bytes in 2s) -> u64
+silk(bytes, bytes, changed, u64) -> u64
+accepted
+bench/glass.hb: 1554 bytes
+bench/motion.hb: 5842 bytes
+bench/room.hb: 13215 bytes
+bench/rain.hb: 3162 bytes
+Peak 21585
+1134 1201 1100 889 888 1976 1656 1036 739 817 
+1098 1468 1739 1919 1587 1369 2316 1452 1549 3016 
+1150 2251 943 1096 807 835 1114 2689 1543 3716 
+4385 2892 249 189 739 188 292 649 1377 1094 
+2023 1152 1075 2019 2317 680 2266 1888 2573 544 
+707 1883 958 756 1049 769 783 1161 843 333 
+bench/motion.hb: OK
+bench/motion.eh: OK
+bench/glass.hb: OK
+bench/glass.eh: OK
+bench/rain.hb: OK
+bench/rain.eh: OK
+bench/room.hb: OK
+bench/room.eh: OK
+bench/wicks: OK
+bench/stage.bpy: OK
+bench/reel9.py: OK
+stage/Casement.wav: OK
+bench/motion.hb: 5842 bytes
+bench/room.hb: 13215 bytes
+Info: Saved "Window.blend"
+Blender 4.3.2
+
+Blender quit
+Info: Packed 2 file(s)
+PACKED 11520044 1368 72 1440
+Info: Saved "A-Little-Longer.blend"
+Blender 4.3.2
+Read blend: "/tmp/A-Little-Longer/stage/Window.blend"
+
+Blender quit
+total 11M
+-rw-r--r-- 1 agent agent 11M Dec 31 00:33 A-Little-Longer.blend
+bench/exam.hb: 1269 bytes
+COUNTS 15 39 412 33
+Transfer 231 x offset 6 z offset 371
+Transfer 576 x offset 26 z offset -23
+Pass. 1368 evaluated frames. 684 paired holds. Maximum component offset at wick tip 5 thousandths.
+Rejected off  humboldt: bench/exam.hb stopped at offset 889: wrong state 231
+Rejected camera  humboldt: bench/exam.hb stopped at offset 944: missed wick 231
+Rejected detached  humboldt: bench/exam.hb stopped at offset 594: floating flame 463 400
+Rejected late  humboldt: bench/exam.hb stopped at offset 558: wrong clock
+Rejected miss  humboldt: bench/exam.hb stopped at offset 1016: missed transfer
+Rejected drift  humboldt: bench/exam.hb stopped at offset 794: incorrect illumination 100
+Rejected ghost  humboldt: bench/exam.hb stopped at offset 765: phantom light
+Saved: '/tmp/A-Little-Longer/bench/arch0461.png'
+Saved: '/tmp/A-Little-Longer/bench/arch1400.png'
+REOPEN [('A little longer', 1368, 1.0), ('Letterpress', 72, 1369.0), ('Casement  /  stereo', 1440, 1.0)]
+PACKED 11520044
+Decoded frames 2880512 peak 21585
+sample 34560 offset 0
+sample 923800 offset 0
+sample 1487400 offset 0
+sample 2303200 offset 0
+channel 0 error ppm 0
+channel 1 error ppm 0

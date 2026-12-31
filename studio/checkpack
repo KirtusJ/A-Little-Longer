@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+./H run src/inspection.txt >bench/inspection.bpy
+blender -b print/A-Little-Longer.blend -t 3 --python-exit-code 1 --python bench/inspection.bpy -S "03  /  The cut" -o "$PWD/bench/arch" -F PNG -f 461,1400 >bench/reopen.log 2>&1 || { tail -10 bench/reopen.log; exit 1; }
+grep -E 'REOPEN|PACKED|Error|Saved:' bench/reopen.log
+./HP run src/hearing.txt --allow functions stage/Casement.wav bench/packed_audio.wav =60

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+blender -b stage/Window.blend -t 3 --python-exit-code 1 --python-expr "import bpy as B;s=B.context.scene;s.cycles.samples=32;s.render.resolution_percentage=200" -o "$PWD/bench/macro" -F RAWTGA -f 473 >bench/macro.log 2>&1 || { tail -10 bench/macro.log; exit 1; }
+./HP run bench/glass.hb --allow functions bench/macro0473.tga =473 >bench/stillx.tga
+bench/open still
+cp bench/stillx.png evidence/Transfer.png

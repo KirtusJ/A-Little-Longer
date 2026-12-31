@@ -1,0 +1,37 @@
+use math
+fn line(b,p){
+ a=list(4)
+ for i in 0 .. 4{
+  q=find(b,44,p) if i==3{q=find(b,10,p)}
+  if q<=p or q>=len(b){stop("short row")}
+  a[i]=number(b[p:q])
+  p=q+1
+ }
+ return a
+}
+fn main(sheet,mode){
+ f=0 p=0 prev=0 worst=0 at=0 total=0 n=0
+ dim=25500 bright=0
+ while p<len(sheet){
+  f+=1
+  r=line(sheet,p)
+  if r[0]!=f{stop("frame sequence ",decimal(f))}
+  if (f>=18 and f<=1340) or (f>=1379 and f<=1423){
+   if r[1]>650{stop("wrong picture ",decimal(f))}
+   if r[2]<610{stop("dark frame ",decimal(f))}
+   if r[2]>13500{stop("washout ",decimal(f))}
+   if r[1]>worst{worst=r[1] at=f}
+   total+=r[1] n+=1
+   dim=minv(dim,r[2]) bright=maxv(bright,r[2])
+  }
+  if f<=18 or (f>1369 and f<=1379){if r[2]+64<prev{stop("fade in")}}
+  if (f>1340 and f<=1367) or f>1423{if r[2]>prev+81{stop("fade out")}}
+  if f==1 or f==1367 or f==1369 or f==1440{if r[2]>90{stop("black point")}}
+  prev=r[2]
+  p=find(sheet,10,p)+1
+ }
+ if f!=number(mode){stop("length ",decimal(f))}
+ put("Decoded ",decimal(f)," frames. Comparison outside fades ",decimal(n)," frames. Sampling 10,800 positions x RGB.\n")
+ put("RGB absolute mean x100 ",decimal(total/n),". Worst x100 ",decimal(worst)," at ",decimal(at),".\n")
+ put("Mean channel level range x100 ",decimal(dim)," .. ",decimal(bright),".\n")
+}
