@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+./H make src/cadence.txt bench/cadence.hb
+for fault in extra jump; do
+ if ./H run bench/cadence.hb --memory 201326592 --steps 1900000000 --read "${GATE_ROOT:-.}" "=${DECODED:-qaout}" =120 "=$fault" >bench/tamper 2>&1; then echo "missed $fault"; exit 1; fi
+ grep -q 'bad pair' bench/tamper
+ echo "Rejected $fault"
+done
+./H run bench/cadence.hb --memory 201326592 --steps 1900000000 --read "${GATE_ROOT:-.}" "=${DECODED:-qaout}" "=$1" =clean

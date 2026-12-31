@@ -1,0 +1,78 @@
+use keys
+# A hand-built alphabet. Every pair gives the centre of a pressed cord of wax.
+# Dots end a stroke. Coordinates run up the card, from 0 to 9.
+fn shape(c){
+ if c=='A'{return "0026394660.1454"}
+ if c=='L'{return "0900.0060"}
+ if c=='I'{return "3930"}
+ if c=='T'{return "0969.3930"}
+ if c=='E'{return "6909.0900.0454.0060"}
+ if c=='O'{return "3918060210305062675939"}
+ if c=='N'{return "0009.0960.6069"}
+ if c=='G'{return "58391806031130516364.6434"}
+ if c=='R'{return "0900.093958674404.2460"}
+ return ""
+}
+fn stroke(p,id,mat,r){
+ obj=tri(join(id,".stroke"),"",mat)
+ tube(obj,p,r)
+ for j in 0 .. len(p){
+  put("u.bezier_points[") n(j) put("].radius=") f(920+rand(p[j][0]+p[j][2],151)) put(10)
+ }
+ bead(tri(join(id,".from"),"",mat),p[0],vec(r,r,r))
+ bead(tri(join(id,".to"),"",mat),p[len(p)-1],vec(r,r,r))
+}
+fn press(c,id,g,m){
+ data1=shape(c)
+ a=0
+ while a<len(data1){
+  b=find(data1,46,a)
+  s=list((b-a)/2)
+  for j in 0 .. len(s){
+   x=data1[a+j*2]-48 z=data1[a+j*2+1]-48
+   s[j]=vec(g[0]+x*g[2]+z*g[3]/24, -19-rand(a+x+g[0],12), g[1]+z*g[2]+rand(x+g[0],7))
+  }
+  stroke(s,name(id,a),m,g[2]*73/100)
+  a=b+1
+ }
+}
+fn line(word,z,g,m){
+ x=-(len(word)*9-3)*g/2
+ for j in 0 .. len(word){
+  id=join(name("Roll",z),".",decimal(j),".")
+  press(word[j],id,four(x,z+rand(j*83+z,23),g,rand(j*333+z,79)-39),m)
+  x+=9*g
+ }
+}
+fn flames(){
+ for k in 0 .. 2{
+  flame(k) select(k,"Fire")
+  locate(-157+k*286,-97,791)
+  scale(680+k*219,671,691+k*236) angles(0,677-k*1511,0)
+  tube(tri(name("Coal",k),"","toffee"),tri(vec(-195+375*k,-102,686),vec(-162+314*k,-102,743),vec(-157+286*k,-102,791)),15)
+ }
+ for k in 0 .. 6{
+  s=2*(k%2)-1
+  z=k/2
+  stroke(tri(vec(s*(371-z*69),-47,893+123*z),vec(s*(420-z*42),-47,893+140*z),vec(s*(508-z*50),-47,899+167*z)),name("Aura",k),"toffee",13)
+ }
+}
+fn card(){
+ blank() palette()
+ pigment("ink",vec(7,19,25),724,75)
+ block(tri("Velvet","","ink"),vec(0,142,0),vec(5470,80,3190),42)
+ line("A LITTLE",62,51,"milk")
+ line("LONGER",-1061,89,"toffee")
+ flames()
+ camera()
+ put("o.location=(0,-10,0)\no.data.type='ORTHO'\no.data.ortho_scale=6.08\no.data.dof.use_dof=False\n")
+ point(0,0,0,50000)
+ panel("Left",vec(-1820,-2690,2960),vec(1000,676,332),tri(399,2210,vec(0,0,0)))
+ panel("Right",vec(2360,-2040,1360),vec(425,582,1000),tri(219,2030,vec(0,0,0)))
+ lamp("Centre",vec(0,-621,915),vec(1000,501,160),22)
+ put("S.render.resolution_x=1920\nS.render.resolution_y=1080\nS.cycles.samples=12\nS.frame_end=72\n")
+}
+fn main(){
+ card()
+ put("import os\nB.context.preferences.filepaths.save_version=0\nB.ops.wm.save_as_mainfile(filepath=os.path.abspath('stage/Title.blend'))\n")
+}

@@ -1,0 +1,22 @@
+use math
+# Reserve black-free margins around the convolution. Fade the overlap over 28 lines.
+fn main(img,top,index){
+ f=number(index)
+ a=48-ease(f,971,1007,48)+arc(f,1007,1069,27)+arc(f,1013,1051,20)
+ if img[16]!=32 or top[16]!=24{stop("format")}
+ put(img[0:18],img[18+a*3840:18+508*3840])
+ out=bytes((32+a)*3840)
+ for y in 508 .. 540+a{
+  k=soft(y,508,536)
+  for x in 0 .. 960{
+   j=(y-508)*3840+x*4
+   for c in 0 .. 3{
+    v=top[18+(y-48)*2880+x*3+c]
+    if y<536{v=(img[18+y*3840+x*4+c]*(1000-k)+v*k+500)/1000}
+    out[j+c]=v
+   }
+   out[j+3]=255
+  }
+ }
+ put(out)
+}

@@ -1,0 +1,16 @@
+#!/bin/sh
+set -eu
+./H run src/splice.txt "=$1" >bench/vse.bpy
+blender -b -t 5 --factory-startup --python-exit-code 1 --python bench/vse.bpy -a >bench/encode.log 2>&1 || { tail -15 bench/encode.log; exit 1; }
+tail -8 bench/encode.log
+ls -lh print
+if test "$1" = 720; then
+  mkdir -p evidence
+  mv print/A-Little-Longer-Remastered.mp4 bench/coded.mp4
+  ./H run src/clock.txt --memory 1073741824 bench/coded.mp4 =60 =show >evidence/clock-before.log
+  ./H run src/clock.txt --memory 1073741824 bench/coded.mp4 =60 =finish >bench/conformed.mp4
+  ./H run src/clock.txt --memory 1073741824 bench/conformed.mp4 =60 =show >evidence/clock.log
+  test "$(grep -c ' 60000 ms$' evidence/clock.log)" = 5
+  cat evidence/clock.log
+  mv bench/conformed.mp4 print/A-Little-Longer-Remastered.mp4
+fi

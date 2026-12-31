@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+./HP make src/restore.txt bench/restore.hb
+./HP code bench/restore.hb bench/restore.eh
+for f in source/f*.tga; do
+  n=$(basename "$f")
+  case "$n" in f1069*|f10[78]*|f109*|f11[0-6]*|f117[135]*) continue;; esac
+  ./HP run bench/restore.hb --allow functions "$f" >"positive/$n"
+done

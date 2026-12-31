@@ -1,0 +1,111 @@
+use forms, acting
+fn hue(k){if k==0{return "linden"}return "sea"}
+fn coat(k){if k==0{return "toffee"}return "foam"}
+fn mass(k){if k==0{return 574}return 465}
+fn facez(k){if k==0{return 469}return 1250}
+fn hgt(k){if k==0{return 931}return 1790}
+fn part(k,a,m){return tri(label(k,a),label(k,"Torso"),m)}
+fn head(k,a,m){return tri(label(k,a),label(k,"Mask"),m)}
+fn wax(k){
+ x=mass(k) z=hgt(k) root=label(k,"Torso")
+ group(root,"",vec(origin(k),0,140))
+ r=list(19)
+ r[0]=ring(x-61,-139) r[1]=ring(x-14,-109)
+ r[2]=ring(x+3,-42) r[3]=ring(x,53) r[4]=ring(x-5,142)
+ for j in 5 .. 12{r[j]=ring(x-6+sn(j*6100,4),159+(j-5)*(z-246)/6)}
+ r[12]=ring(x+4,z-41) r[13]=ring(x-2,z-10)
+ r[14]=ring(x-27,z+9) r[15]=ring(x-66,z+11)
+ r[16]=ring(x-135,z-15) r[17]=ring(x-204,z-55) r[18]=ring(49,z-64)
+ cast(r,64,1267+k*8329,29)
+ mould(label(k,"Hand rolled"),root,hue(k),vec(0,0,0))
+ # A turned lip with rolled overflow.
+ u=list(8) u[0]=ring(x-12,z-125) u[1]=ring(x+8,z-112)
+ u[2]=ring(x+23,z-68) u[3]=ring(x+22,z-15)
+ u[4]=ring(x-11,z+25) u[5]=ring(x-63,z+28)
+ u[6]=ring(x-130,z-1) u[7]=ring(x-192,z-49)
+ cast(u,60,16091+k*1238,64)
+ mould(label(k,"Crimp"),root,coat(k),vec(0,0,0))
+ lump(part(k,"Crater","pool"),vec(0,0,z-51),vec(x-162,x-175,24))
+ for j in 0 .. 10{
+  a=j*3600-8500+k*873
+  h=90+rand(1822*j+k*88,102)
+  if j==2 or j==8{h+=114+k*100}
+  if j==1 or j==9{h=95+k*7}
+  if j==0{h=74}
+  w=68+rand(j*47+k,55)
+  lump(part(k,name("Run",j),coat(k)),vec(sn(a,x-14),-cs(a,x-14),z-h+2),vec(w,62,h))
+  angles(0,sn(j*7892,758),a)
+ }
+ # Rooted wax foot hides the hinge and spreads across the plate.
+ peb(tri(label(k,"Foot"),"",hue(k)),vec(origin(k),0,78),vec(x+78,x+47,152),91)
+ for j in 0 .. 5{
+  a=-11900+5178*j
+  w=133+rand(j*643+k*81,104)
+  lump(tri(label(k,name("Puddle",j)),"",coat(k)),vec(origin(k)+sn(a,x-61),-cs(a,x-52),39),vec(w,w-38,59))
+ }
+ group(label(k,"Mask"),root,vec(0,0,facez(k)))
+ angles(0,0,1270-k*2430)
+}
+fn eyelid(k,j){
+ s=j*2-1 x=s*(202-26*k) y=-mass(k)+39
+ id=label(k,name("Eye",j))
+ bead(head(k,name("Pressed",j),hue(k)),vec(x,y+11,17),vec(192-k*20,86,196-k*13))
+ bead(head(k,name("Line",j),"coffee"),vec(x,y-42,15),vec(130-k*9,55,19))
+ group(id,label(k,"Mask"),vec(x,y-28,16))
+ bead(tri(join(id,".Milk"),id,"milk"),vec(0,0,0),vec(153-k*10,109,161-k*9))
+ g=label(k,name("Look",j))
+ group(g,id,vec(0,-95,0))
+ bead(tri(join(g,".Iris"),g,"iris"),vec(0,0,0),vec(86,35,97))
+ bead(tri(join(g,".Pupil"),g,"sloe"),vec(0,-17,0),vec(77,32,90))
+ bead(tri(join(g,".Pin"),g,"spark"),vec(-30,-46,43),vec(21,11,21))
+ bead(tri(join(g,".Dust"),g,"spark"),vec(28,-48,8),vec(8,5,8))
+ lump(head(k,name("Brow",j),"coffee"),vec(x,y-53,234),vec(124-k*16,37,29))
+ a=355-k*43
+ bead(head(k,name("Blush",j),"brick"),vec(a*s,y+79, -117),vec(104,35,49))
+ angles(0,-s*930,s*3880)
+ for i in 0 .. 3{
+  bead(head(k,name("Fleck",j*3+i),"cinnamon"),vec((a-42+i*32)*s,y+7+i*22,-111-i%2*23),vec(12,11,11))
+ }
+}
+fn face(k){
+ eyelid(k,0) eyelid(k,1)
+ y=-mass(k)
+ lump(head(k,"Nose","rose"),vec(0,y-59,-70),vec(99-k*15,96,62))
+ group(label(k,"Mouth"),label(k,"Mask"),vec(0,y-18,-215))
+ tube(tri(label(k,"Smile"),label(k,"Mouth"),"coffee"),tri(vec(-117,14,58),vec(0,0,0),vec(117,14,58)),16)
+ for j in 0 .. 2{
+  bead(tri(label(k,name("Corner",j)),label(k,"Mouth"),"coffee"),vec(j*234-117,14,58),vec(16,16,16))
+ }
+}
+fn wick(k){
+ id=label(k,"Thread")
+ z=hgt(k)-65
+ # Control the wick as two fixed spun segments and a pliant tip.
+ group(id,label(k,"Torso"),vec(0,-34,z))
+ a=wx(0,k) b=wz(0,k)-z
+ tube(tri(label(k,"Braid"),id,"char"),four(vec(0,0,0),vec(a/6,0,b*4/10),vec(a*6/10,0,b*7/10),vec(a,0,b)),33)
+ for j in 1 .. 6{
+  bead(tri(label(k,name("Twist",j)),id,"ash"),vec(a*j*j/34,-8,b*j/6),vec(32,29,37))
+  angles(0,2900,0)
+ }
+}
+fn flame(k){
+ id=label(k,"Fire")
+ group(id,"",vec(0,0,0))
+ for j in 0 .. 3{
+  m="tangerine" 
+  if j==1{m="marigold"}
+  if j==2{m="hot"}
+  r=list(10)
+  r[0]=ring(24,-32) r[1]=ring(88,-16) r[2]=ring(138,63) r[3]=ring(148,142)
+  r[4]=circle(133,126,224,4) r[5]=circle(100,99,309,21)
+  r[6]=circle(67,66,399,37) r[7]=circle(44,37,470,39)
+  r[8]=circle(23,21,534,23) r[9]=circle(5,4,612,-2)
+  cast(r,24,9239+j*271,53)
+  mould(label(k,name("Glow",j)),id,m,vec(0,-j*62,j*8))
+  put("o.scale=") xyz(1000-j*213,1000-j*286,1000-j*279) put(10)
+ }
+}
+fn pair(){
+ for k in 0 .. 2{wax(k) face(k) wick(k) flame(k)}
+}

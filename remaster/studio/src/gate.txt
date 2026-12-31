@@ -1,0 +1,46 @@
+use math
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn expected(t,dir){
+ file="card.tga"
+ if t<684{file=join("f",pad(t*2+1),".tga")}
+ a=read(join(dir,"/",file))
+ if kind(a)==0{stop("negative missing ",file)}
+ if len(a)!=1555218 or a[16]!=24{stop("negative dimensions")}
+ return a
+}
+fn level(a,i,c){
+ p=18+((i/480)*1920+(i%480)*2)*3
+ return (a[p+c]+a[p+3+c]+a[p+2880+c]+a[p+2883+c]+2)/4
+}
+fn inspect(a,b,t){
+ if len(b)<518418 or b[16]!=32 or get2(b,12)!=480 or get2(b,14)!=270{stop("bad decode")}
+ delta=0 total=0 raw=0
+ for i in 0 .. 10800{
+  j=i*12+(i%11)
+  for c in 0 .. 3{
+  u=level(a,j,c)
+  v=b[j*4+18+c]
+  delta+=absval(u-v)
+  total+=v raw+=u
+  }
+ }
+ return triad(delta*100/32400,total*100/32400,raw*100/32400)
+}
+fn triad(x,y,z){a=list(3) a[0]=x a[1]=y a[2]=z return a}
+fn main(first,last,pos,dec){
+ for t in number(first) .. number(last){
+  a=expected(t,pos)
+  for j in 0 .. 2{
+   f=2*t+j+1
+   b=read(join(dec,"/d",pad(f),".tga"))
+   if kind(b)==0{stop("missing frame ",decimal(f))}
+   v=inspect(a,b,t)
+   put(decimal(f),44,decimal(v[0]),44,decimal(v[1]),44,decimal(v[2]),10)
+  }
+ }
+}

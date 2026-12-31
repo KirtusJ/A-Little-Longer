@@ -1,0 +1,20 @@
+use studio
+# Lens in microns. All cameras stay on the same side of the saucer.
+fn take(t,k){
+ q=shot(t)
+ if q==1{position("Stand",-540,-8590,2830) point(0,-290,1170,41600+ease(t,0,56,8830))}
+ if q==2{position("Stand",-250,-7560,1900) point(-868,-445,1065,78100+ease(t,54,95,4550))}
+ if q==3{position("Stand",-1260,-8250,2040) point(891,-388,1720,105000)}
+ if q==4{position("Stand",305,-8300,2410) point(-6,-390,1280,59700+ease(t,143,186,7400))}
+ if q==5{position("Stand",-820,-8190,2580) point(-384,-109,1620,122000-ease(t,219,246,19600))}
+ if q==6{position("Stand",-440,-8890,2320) point(-230+ease(t,246,273,240),-311,1300+ease(t,246,273,187),62800-ease(t,248,272,12850))}
+ if q==7{position("Stand",810,-8100,1690) point(-36,-498,1001,75000)}
+ if q==8{position("Stand",695,-8300,1740) point(-84,-228,1490,50900+ease(t,342,377,5311))}
+ if q==9{position("Stand",605,-7090,1990) point(-882,-447,822-ease(t,383,420,203),97800+ease(t,385,430,11337))}
+ if q==10{position("Stand",-1260,-7600,2260) point(687,-425,1505,118500+ease(t,435,482,7310))}
+ if q==11{position("Stand",-1005,-8600,1130) point(-76,-356,1260-ease(t,483,515,180),62000+ease(t,509,534,5591))}
+ if q==12{position("Stand",415,-7740,2040) point(-570,-122,1415,116000+ease(t,534,586,11700))}
+ if q==13{position("Stand",-1290,-8110,1600) point(-413+ease(t,609,630,270),-471,1000+ease(t,608,630,389),83800-ease(t,608,630,31200))}
+ if q==14{position("Stand",-570,-8520,2430) point(-120,-295,1410,52800-ease(t,630,683,10600))}
+ if q==15{position("Stand",0,-8000,1100) point(0,0,1100,61000)}
+}

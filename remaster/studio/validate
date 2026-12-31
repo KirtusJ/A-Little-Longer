@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+film=print/A-Little-Longer-Remastered.mp4
+./H run src/clock.txt --memory 1073741824 "$film" =60 =show >evidence/durations.log
+test "$(grep -c ' 60000 ms$' evidence/durations.log)" = 5
+./decode "$film" 60
+grep -q '^REOPENED 1440 1440 24.0 1920 1080' bench/decode.log
+./cadence 1440 >evidence/cadence.log
+cat evidence/cadence.log
+for probe in mono delay; do
+ ./HP run src/damage.txt stage/Casement.wav "=$probe" >bench/probe.wav
+ if ./HP run src/hearing.txt --allow functions stage/Casement.wav bench/probe.wav =60 >bench/failure 2>&1; then echo "Accepted $probe"; exit 1; fi
+ grep 'stopped at' bench/failure
+done

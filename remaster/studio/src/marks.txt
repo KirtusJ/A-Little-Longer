@@ -1,0 +1,11 @@
+use acting
+fn d(n){put(decimal(n),32)}
+fn main(){
+ for t in 0 .. 720{
+  l=flare(t,0) r=flare(t,1)
+  if (l>0)+2*(r>0)!=host(5,"lights",t){stop("dark at ",decimal(t))}
+  if (t>=193 and t<=240 and t%4==0) or (t>=534 and t<=588 and t%5==0) or t==576 or t==231{
+   d(t) d(bow(t,0)) d(bow(t,1)) d(tipx(t,0)) d(tipz(t,0)) d(tipx(t,1)) d(tipz(t,1)) d(l) d(r) put(10)
+  }
+ }
+}

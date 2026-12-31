@@ -1,0 +1,8 @@
+use keys
+fn main(first,last){
+ put("import bpy as B\nfrom mathutils import Vector\nS=B.context.scene\nD=B.data.objects\n")
+ for t in number(first) .. number(last){
+  if (flare(t,0)>0)+2*(flare(t,1)>0)!=host(5,"lights",t){stop("lighting mismatch")}
+  expose(t)
+ }
+}

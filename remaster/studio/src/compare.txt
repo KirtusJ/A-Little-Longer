@@ -1,0 +1,55 @@
+use math
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn frame(dir,i){
+ a=read(join(dir,"/d",pad(i),".tga"))
+ if kind(a)==0 or len(a)<518418{stop("missing ",decimal(i))}
+ return a
+}
+fn proxy(b,i){return b[i]+2*b[i+1]+b[i+2]}
+fn distance(a,b){
+ z=0
+ for j in 0 .. 5400{
+  i=18+4*(j*24+j%23)
+  z+=absval(proxy(a,i)-proxy(b,i))
+ }
+ return z*1000/(5400*4)
+}
+fn check(i,where,which,s){
+ a=frame("original480",i)
+ b=frame("qaout",i)
+ d=distance(a,b)
+ if i>2 and where==0{
+  p=frame("original480",i-2)
+  delta=distance(p,b)
+  s[4]+=delta>d s[5]+=1
+ }
+ s[0]+=d s[1]+=1
+ if d>s[2]{s[2]=d s[3]=i}
+ put(decimal(i),44,decimal(where),44,decimal(d),10)
+}
+fn main(){
+ g=list(4)
+ for i in 0 .. 4{
+  q=list(6)
+  for j in 0 .. 6{q[j]=0}
+  g[i]=q
+ }
+ put("frame,section,mean_luma_difference_thousandths\n")
+ for j in 0 .. 720{
+  f=1+2*j section=0
+  if f>=967 and f<1069{section=1}
+  if f>=1069 and f<1177{section=2}
+  if f>=1369{section=3}
+  check(f,section,0,g[section])
+ }
+ put("section,poses,mean_thousandths,max_thousandths,at_frame,closer_to_matching_pose,compared\n")
+ for k in 0 .. 4{
+  s=g[k]
+  put(decimal(k),44,decimal(s[1]),44,decimal(s[0]/s[1]),44,decimal(s[2]),44,decimal(s[3]),44,decimal(s[4]),44,decimal(s[5]),10)
+ }
+}

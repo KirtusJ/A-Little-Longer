@@ -1,0 +1,47 @@
+#!/bin/sh
+# Offline replay. Run from this directory in a new extraction.
+set -eu
+mkdir -p bench stage print source rush positive evidence
+case "${1:-help}" in
+  stage)
+    ./build 30
+    ./polish
+    ./HP make src/glass.txt bench/glass.hb
+    ./sound.sh
+    ./card
+    ./pack
+    ./checkpack >evidence/replay.log
+    ./inspect >evidence/poses.log
+    ;;
+  recover)
+    input=${2:?Absolute path to the original full film}
+    printf '%s  %s\n' 3797790cfe9b147674c53120da08884617b4fd062c3564687b4d4d62f017aa90 "$input" | sha256sum --check -
+    cp "$input" bench/sample.mp4
+    ./H run src/reopen.txt =bench/sample.mp4 >bench/source.bpy
+    blender -b -t 2 --python-exit-code 1 --python bench/source.bpy -o "$PWD/source/f" -F RAWTGA -s 1 -e 1367 -j 2 -a >bench/source.log 2>&1
+    ./restore
+    ./roof 967 1067
+    ./join-sky 967 1067
+    ;;
+  expose)
+    ./take 1069 1175 5
+    ./develop
+    ./rise 1069 1087
+    ./rise 1119 1139
+    ;;
+  finish)
+    ./check-plates
+    ./negative >evidence/controls.log
+    ./splice 720
+    ./validate >evidence/watch.log
+    ;;
+  screen)
+    cp "${2:?Absolute path to remastered film}" print/A-Little-Longer-Remastered.mp4
+    ./Canary make src/hearth.can -o hearth.canary
+    ./Canary humboldt hearth.canary Humboldt/humboldt -o H
+    ./polish
+    ./sound.sh
+    ./validate
+    ;;
+  *) echo 'Use stage, recover FILE, expose, finish or screen FILE.'; exit 1 ;;
+esac

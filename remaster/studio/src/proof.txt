@@ -1,0 +1,27 @@
+fn pad(i){
+ if i<10{return join("000",decimal(i))}
+ if i<100{return join("00",decimal(i))}
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn printrow(out,d,f,k){
+ a=read(join(d,"/d",pad(f),".tga"))
+ if kind(a)==0 or get2(a,12)!=480 or get2(a,14)!=270 or a[16]!=32{stop("480 x 270 comparison plate missing")}
+ for y in 0 .. 270{
+  for x in 0 .. 480{
+   j=18+4*(480*y+x)
+   p=18+3*((y+7+(3-k/2)*277)*981+7+k%2*487+x)
+   paste(out,p,a[j:j+3])
+  }
+ }
+}
+fn main(){
+ a=bytes(18+3*981*1115)
+ a[2]=2 set2(a,12,981) set2(a,14,1115) a[16]=24
+ f=list(4) f[0]=967 f[1]=1069 f[2]=1127 f[3]=1131
+ for i in 0 .. 4{
+  printrow(a,"original480",f[i],2*i)
+  printrow(a,"qaout",f[i],2*i+1)
+ }
+ put(a)
+}

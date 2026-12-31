@@ -1,0 +1,4 @@
+# The shift uses horizontal sensor fit. 180 / 1920 = 3/32.
+fn main(){
+ put("import bpy as B\ns=B.context.scene\nr=s.render\ns.camera.data.shift_y=0.09375\ns.cycles.samples=5\nr.use_border=True\nr.use_crop_to_border=True\nr.border_min_y=0.83334\nr.border_max_y=1.0\nr.use_persistent_data=True\n")
+}

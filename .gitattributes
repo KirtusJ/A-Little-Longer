@@ -1,0 +1,10 @@
+*.mp4 binary
+*.mp4.part?? binary
+*.blend binary
+*.zip binary
+*.png binary
+*.canary binary
+*.eh binary
+*.hb binary
+**/Canary binary
+**/Humboldt/humboldt binary

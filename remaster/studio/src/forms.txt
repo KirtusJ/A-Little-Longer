@@ -1,0 +1,108 @@
+use math
+# Print Blender property values. Names are studio identifiers.
+fn n(i){put(decimal(i))}
+fn fmt(i,d){
+ if i<0{put(45) i=-i}
+ n(i/d)
+ if i%d==0{return 0}
+ put(46) v=i%d k=d/10
+ while k>0{n(v/k) v%=k k/=10}
+}
+fn f(i){fmt(i,1000)}
+fn xyz(x,y,z){put(40) f(x) put(44) f(y) put(44) f(z) put(41)}
+fn vec(x,y,z){a=list(3) a[0]=x a[1]=y a[2]=z return a}
+fn pv(p){xyz(p[0],p[1],p[2])}
+fn rad(i){fmt(i*17453/100,1000000)}
+fn rot(x,y,z){put(40) rad(x) put(44) rad(y) put(44) rad(z) put(41)}
+fn name(p,i){return join(p,decimal(i))}
+fn label(k,s){if k==0{return join("Honey.",s)}return join("Reed.",s)}
+fn attach(id,root,p){
+ put("o=B.data.objects.new('",id,"',m)\nS.collection.objects.link(o)\nD['",id,"']=o\n")
+ if len(root)>0{put("o.parent=D['",root,"']\n")}
+ put("o.location=") pv(p) put(10)
+}
+fn group(id,root,p){put("m=None\n") attach(id,root,p)}
+fn surface(mat){
+ put("o.data.materials.append(M['",mat,"'])\n")
+}
+fn angles(x,y,z){
+ put("o.rotation_euler=") rot(x,y,z) put(10)
+}
+fn mould(id,root,mat,p){
+ put("m=B.data.meshes.new('",id,"')\nm.from_pydata(V,[],F)\nm.update()\nm.polygons.foreach_set('use_smooth',[True]*len(m.polygons))\n")
+ attach(id,root,p) surface(mat)
+}
+# A hand-turned surface. Each ring is [rx, ry, z, x offset, y offset].
+fn circle(rx,ry,z,x){
+ a=list(5) a[0]=rx a[1]=ry a[2]=z a[3]=x a[4]=0 return a
+}
+fn ring(r,z){return circle(r,r,z,0)}
+fn squash(x,y,z){return circle(x,y,z,0)}
+fn profile(R,N){
+ put("F=[")
+ for j in 0 .. R-1{
+  for i in 0 .. N{
+   a=j*N+i b=j*N+(i+1)%N
+   put(40) n(a) put(44) n(b) put(44) n(b+N) put(44) n(a+N) put("),")
+  }
+ }
+ put("(")
+ for i in 0 .. N{n(N-1-i) put(44)}
+ put("),(")
+ for i in 0 .. N{n((R-1)*N+i) put(44)}
+ put(")]\n")
+}
+fn edge(a,z,s){
+ v=sn(3*a+s+z*3,44)+cs(2*a-s-z*2,30)+sn(7*a+s*4+z*6,22)
+ v+=sn(13*a-s+z*2,11)+cs(5*a+z*12,14)+cs(19*a+s*4+z*13,6)
+ return v
+}
+fn turn(row,a,s,w){
+ x=row[0] y=row[1] z=row[2]
+ k=10000+edge(a,z,s)*w/10
+ bump=(sn(3*a+s,47)+cs(5*a-s,24)+sn(a+s*2,45)+sn(11*a+z*3,10))
+ h=bump*w*minv(500,(x+y)/2)/240000
+ xyz(row[3]+cs(a,x*k/10000),row[4]+sn(a,y*k/10000),z+h)
+ put(44)
+}
+fn cast(r,b,s,w){
+ put("V=[")
+ for j in 0 .. len(r){
+  for i in 0 .. b{turn(r[j],36000*i/b,s,w)}
+ }
+ put("]\n")
+ put("F=Q.get((") n(len(r)) put(44) n(b) put("))\n")
+ # Only a small vocabulary of moulds. The face table itself lives in the studio.
+ put("if F is None:\n ")
+ profile(len(r),b)
+ put(" Q[(") n(len(r)) put(44) n(b) put(")]=F\n")
+}
+fn roundbody(d,s,w){
+ rings=11 seg=18
+ if d[0]>154 or d[2]>187{rings=16 seg=32}
+ if d[0]>500{rings=20 seg=48}
+ r=list(rings)
+ for j in 0 .. rings{
+  a=-8400+j*16800/(rings-1)
+  r[j]=squash(maxv(cs(a,d[0]),1),maxv(cs(a,d[1]),1),sn(a,d[2]))
+ }
+ cast(r,seg,s,w)
+}
+fn peb(o,p,d,w){
+ roundbody(d,p[0]*32+p[2]*13,w)
+ mould(o[0],o[1],o[2],p)
+}
+fn bead(o,p,d){peb(o,p,d,19)}
+fn lump(o,p,d){peb(o,p,d,61)}
+fn tube(obj,pts,r){
+ id=obj[0] root=obj[1] mat=obj[2]
+ put("m=B.data.curves.new('",id,"','CURVE')\nm.dimensions='3D'\nm.resolution_u=4\nm.bevel_depth=") f(r)
+ put("\nm.bevel_resolution=3\nm.use_fill_caps=True\nu=m.splines.new('BEZIER')\nu.bezier_points.add(") n(len(pts)-1) put(")\n")
+ for j in 0 .. len(pts){
+  put("v=u.bezier_points[") n(j) put("]\nv.co=") pv(pts[j])
+  put("\nv.handle_left_type=v.handle_right_type='AUTO'\n")
+ }
+ attach(id,root,vec(0,0,0)) surface(mat)
+}
+fn tri(a,b,c){v=list(3) v[0]=a v[1]=b v[2]=c return v}
+fn four(a,b,c,d){v=list(4) v[0]=a v[1]=b v[2]=c v[3]=d return v}

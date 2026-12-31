@@ -1,0 +1,8 @@
+# Read a printed movie as a new strip rather than inspecting the template.
+fn main(file){
+ put("import bpy as B,os\nB.ops.wm.read_factory_settings(use_empty=True)\nS=B.context.scene\nP=os.getcwd()\nB.context.preferences.system.memory_cache_limit=192\n")
+ put("S.render.fps=24\nS.render.resolution_x=1920\nS.render.resolution_y=1080\nS.render.resolution_percentage=100\nS.view_settings.view_transform='Standard'\nS.view_settings.look='None'\n")
+ put("E=S.sequence_editor_create()\npath=P+'/",file,"'\nv=E.sequences.new_movie('Reopened',path,channel=1,frame_start=1)\n")
+ put("a=E.sequences.new_sound('Printed audio',path,channel=2,frame_start=1)\nS.frame_start=1\nS.frame_end=v.frame_duration\nprint('REOPENED',v.frame_duration,a.frame_duration,v.fps,v.elements[0].orig_width,v.elements[0].orig_height)\n")
+ put("S.render.ffmpeg.audio_mixrate=48000\nS.render.ffmpeg.audio_channels='STEREO'\nB.ops.sound.mixdown(filepath=P+'/bench/heard.wav',container='WAV',codec='PCM',format='S16')\n")
+}

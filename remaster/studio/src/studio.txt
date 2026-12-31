@@ -1,0 +1,60 @@
+use puppets, clay
+fn blank(){
+ put("import bpy as B\nfrom mathutils import Vector\nB.ops.wm.read_factory_settings(use_empty=True)\nS=B.context.scene\nD={}\nQ={}\nM={}\n")
+ put("S.render.engine='CYCLES'\nS.cycles.samples=8\nS.cycles.use_denoising=False\nS.cycles.max_bounces=0\nS.cycles.diffuse_bounces=0\nS.cycles.glossy_bounces=0\nS.cycles.sample_clamp_indirect=2.0\nS.cycles.use_adaptive_sampling=False\nS.cycles.seed=78\nS.render.use_persistent_data=True\nS.render.resolution_percentage=100\nS.render.fps=24\nS.frame_start=1\nS.frame_end=1440\nS.render.image_settings.file_format='PNG'\nS.render.image_settings.compression=15\nS.render.image_settings.color_mode='RGB'\nS.view_settings.view_transform='AgX'\nS.view_settings.look='AgX - Medium High Contrast'\nS.world=B.data.worlds.new('Night')\nS.world.color=(0.007,0.015,0.032)\n")
+}
+fn lamp(id,p,c,strength){
+ put("m=B.data.lights.new('",id,"','POINT')\nm.color=") pv(c)
+ put("\nm.energy=") n(strength) put("\nm.shadow_soft_size=0.18\n")
+ attach(id,"",p)
+}
+fn panel(id,p,c,g){
+ put("m=B.data.lights.new('",id,"','AREA')\nm.color=") pv(c)
+ put("\nm.energy=") n(g[0]) put("\nm.shape='DISK'\nm.size=") f(g[1]) put(10)
+ attach(id,"",p)
+ put("o.rotation_euler=(o.location-Vector(") pv(g[2]) put(")).to_track_quat('Z','Y').to_euler()\n")
+}
+fn camera(){
+ put("m=B.data.cameras.new('Fifty')\nm.clip_start=0.018\nm.clip_end=120\nm.dof.use_dof=True\nm.dof.aperture_fstop=0.36\nm.dof.aperture_blades=7\n")
+ attach("Stand","",vec(0,-8600,2450))
+ put("S.camera=o\n")
+}
+fn position(id,x,y,z){put("D['",id,"'].location=") xyz(x,y,z) put(10)}
+fn studio(){
+ camera()
+ panel("Outside",vec(-1800,2320,3900),vec(177,465,1000),tri(326,3150,vec(0,0,910)))
+ panel("Wall",vec(3100,-3400,3000),vec(314,520,770),tri(83,3200,vec(100,0,1050)))
+ panel("Spill",vec(-2600,-2500,2180),vec(1000,539,241),tri(14,2600,vec(-380,0,760)))
+ for k in 0 .. 2{
+  lamp(label(k,"Glow"),vec(0,-210,1100),vec(1000,389,92),45)
+  lamp(label(k,"Bounce"),vec(0,-840,1400),vec(1000,493,204),12)
+  put("m.shadow_soft_size=.54\n")
+ }
+}
+fn select(k,s){put("o=D['",label(k,s),"']\n")}
+fn scale(x,y,z){put("o.scale=") xyz(x,y,z) put(10)}
+fn locate(x,y,z){put("o.location=") xyz(x,y,z) put(10)}
+fn energy(n){put("o.data.energy=") f(n) put(10)}
+fn bodypose(t,k){
+ select(k,"Torso") angles(0,bow(t,k),0) scale(1000,1000,stretch(t,k))
+ select(k,"Thread") scale(wx(t,k)*1000/wx(0,k),1000,(wz(t,k)-hgt(k)+65)*1000/(wz(0,k)-hgt(k)+65))
+ a=flare(t,k)
+ x=tipx(t,k) z=tipz(t,k)
+ select(k,"Fire") locate(x,-40,z)
+ angles(0,drift(t,k),0)
+ scale(maxv(1,a),maxv(1,a),maxv(1,a))
+ select(k,"Glow") locate(x+sn(drift(t,k),a/5),-222,z+a/6) energy(a*46)
+ select(k,"Bounce") locate(x,-963,z-91) energy(a*16)
+ select(k,"Mouth") scale(1000,1000,joy(t,k)*15)
+ for j in 0 .. 2{
+  u=shut(t,k,j)
+  select(k,name("Eye",j)) scale(1000,maxv(5,1000-u*u/1000),maxv(1,1000-u))
+  select(k,name("Look",j)) locate(glance(t,k,0)+(1-2*j)*10,-95,glance(t,k,1))
+  select(k,name("Brow",j)) angles(0,(j*2-1)*(410+brow(t,k)*9/10),0)
+ }
+}
+fn point(x,y,z,lens){
+ put("o=S.camera\no.rotation_euler=(Vector(") xyz(x,y,z)
+ put(")-o.location).to_track_quat('-Z','Y').to_euler()\no.data.lens=") f(lens)
+ put("\no.data.dof.focus_distance=(Vector(") xyz(x,y,z) put(")-o.location).length\n")
+}

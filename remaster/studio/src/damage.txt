@@ -1,0 +1,15 @@
+# Faults are applied only to copies. The label is a test selector.
+fn main(data1,id){
+ if id=="mono"{
+  b=join(data1)
+  for i in 0 .. 240000{set2(b,44+4*i+2,0)}
+  return b
+ }
+ if id=="delay"{
+  return join(data1[0:44],bytes(4000),data1[44:len(data1)-4000])
+ }
+ if id=="length"{return data1[0:len(data1)-100]}
+ if id=="repeat"{return join("2",data1[1:len(data1)])}
+ if id=="wash"{return join(data1[0:find(data1,10,0)+1],"2,1,25000,9000\n",data1[find(data1,10,find(data1,10,0)+1)+1:len(data1)])}
+ stop("unknown probe")
+}

@@ -1,0 +1,164 @@
+
+# Two phases of a four-tap reconstruction, quarter-pixel centres.
+# Horizontal BGRA rows, then vertical BGRA columns. Clamp outer pixels.
+fn warp(a: read u8[n], n, b: write u8[m], m) -> size
+    i = 0
+    pos = 0
+    row = 0
+  link more
+    if i >= n -> done
+    left: i32 = a[i]
+    x: i32 = left
+    right: i32 = left
+    y: i32 = left
+    if i < 4 -> east
+    if row < 4 -> east
+  link takeleft
+    p = i - 4
+    left = a[p]
+    x = left
+    if p < 4 -> east
+    if row < 8 -> east
+  link secondleft
+    p -= 4
+    x = a[p]
+  link east
+    p = i + 4
+    if p >= n -> calc
+    if row >= 3836 -> calc
+  link takeright
+    right = a[p]
+    y = right
+    p += 4
+    if p >= n -> calc
+    if row >= 3832 -> calc
+  link secondright
+    y = a[p]
+  link calc
+    x *= -5
+    y *= -5
+    z: i32 = a[i]
+    z *= 115
+    z += 64
+    x += z
+    y += z
+    z = left
+    z *= 30
+    x += z
+    z = right
+    z *= 30
+    y += z
+    left *= 12
+    right *= 12
+    x -= right
+    y -= left
+    x >>= 7
+    y >>= 7
+    if x >= 0 -> upper
+    x = 0
+  link upper
+    if x <= 255 -> limit
+    x = 255
+  link limit
+    if y >= 0 -> top
+    y = 0
+  link top
+    if y <= 255 -> emit
+    y = 255
+  link emit
+    if pos >= m -> done
+    b[pos] = x
+    p = pos + 4
+    if p >= m -> done
+    b[p] = y
+    pos += 1
+    i += 1
+    row += 1
+    if row < 3840 -> block
+    row = 0
+  link block
+    p = i
+    p &= 3
+    if p != 0 -> more
+    pos += 4
+    -> more
+  link done
+    return i
+
+# Two phases of a four-tap reconstruction, quarter-pixel centres.
+# Horizontal BGRA rows, then vertical BGRA columns. Clamp outer pixels.
+fn weft(a: read u8[n], n, b: write u8[m], m) -> size
+    i = 0
+    pos = 0
+    row = 0
+  link more
+    if i >= n -> done
+    left: i32 = a[i]
+    x: i32 = left
+    right: i32 = left
+    y: i32 = left
+    if i < 7680 -> east
+  link takeleft
+    p = i - 7680
+    left = a[p]
+    x = left
+    if p < 7680 -> east
+  link secondleft
+    p -= 7680
+    x = a[p]
+  link east
+    p = i + 7680
+    if p >= n -> calc
+  link takeright
+    right = a[p]
+    y = right
+    p += 7680
+    if p >= n -> calc
+  link secondright
+    y = a[p]
+  link calc
+    x *= -5
+    y *= -5
+    z: i32 = a[i]
+    z *= 115
+    z += 64
+    x += z
+    y += z
+    z = left
+    z *= 30
+    x += z
+    z = right
+    z *= 30
+    y += z
+    left *= 12
+    right *= 12
+    x -= right
+    y -= left
+    x >>= 7
+    y >>= 7
+    if x >= 0 -> upper
+    x = 0
+  link upper
+    if x <= 255 -> limit
+    x = 255
+  link limit
+    if y >= 0 -> top
+    y = 0
+  link top
+    if y <= 255 -> emit
+    y = 255
+  link emit
+    if pos >= m -> done
+    b[pos] = x
+    p = pos + 7680
+    if p >= m -> done
+    b[p] = y
+    pos += 1
+    i += 1
+    row += 1
+    if row < 7680 -> more
+    row = 0
+    pos += 7680
+    -> more
+  link done
+    return i

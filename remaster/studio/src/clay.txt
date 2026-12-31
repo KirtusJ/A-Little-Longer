@@ -1,0 +1,93 @@
+use forms
+fn tint(c){
+ put(40) fmt(c[0],1000) put(44) fmt(c[1],1000) put(44) fmt(c[2],1000) put(",1)")
+}
+fn node(id,op,x,y){
+ put(id,"=N.new('ShaderNode",op,"')\n",id,".location=(") n(x) put(44) n(y) put(")\n")
+}
+fn set(id,i,v){
+ put(id,".inputs[") n(i) put("].default_value=") f(v) put(10)
+}
+fn link(a,b){put("L.new(",a,",",b,")\n")}
+fn plug(a,b,i){
+ put("L.new(",a,".outputs[0],",b,".inputs[") n(i) put("])\n")
+}
+fn noise(id,x,y,g){
+ node(id,"TexNoise",x,y)
+ set(id,2,g) set(id,3,2200) set(id,4,580)
+ plug("tc",id,0)
+}
+fn op(id,method,x,y){
+ node(id,"Math",x,y) put(id,".operation='",method,"'\n")
+}
+fn body(id,c,r){
+ put("m=B.data.materials.new('",id,"')\nM['",id,"']=m\nm.use_nodes=True\nm.diffuse_color=")
+ tint(c) put("\nN=m.node_tree.nodes\nL=m.node_tree.links\np=N.get('Principled BSDF')\np.location=(580,200)\nN.get('Material Output').location=(920,200)\np.inputs['Base Color'].default_value=")
+ tint(c) put("\np.inputs['Roughness'].default_value=") f(r) put(10)
+}
+fn pigment(id,c,r,w){
+ body(id,c,r)
+ node("tc","TexCoord",-1800,220)
+ # 'Object' coordinates attach tool marks to each individual piece of wax.
+ put("tc.label='Local coordinates'\n")
+ noise("a",-1440,510,5290)
+ noise("b",-1440,-125,86000)
+ put("L.new(tc.outputs['Object'],a.inputs[0])\nL.new(tc.outputs['Object'],b.inputs[0])\n")
+ node("d","MixRGB",-436,560)
+ put("d.inputs[1].default_value=") tint(vec(c[0]*54/100,c[1]*46/100,c[2]*50/100))
+ put("\nd.inputs[2].default_value=") tint(vec(c[0]*143/100,c[1]*146/100,c[2]*136/100)) put(10)
+ plug("a","d",0) link("d.outputs[0]","p.inputs['Base Color']")
+ op("rs","MULTIPLY_ADD",0,548) plug("a","rs",0)
+ set("rs",1,313) set("rs",2,r-152)
+ link("rs.outputs[0]","p.inputs['Roughness']")
+ node("ub","Bump",-300,-480) set("ub",0,520) set("ub",1,34) plug("a","ub",2)
+ node("ub2","Bump",184,-420) set("ub2",0,275) set("ub2",1,6) plug("b","ub2",2)
+ link("ub.outputs[0]","ub2.inputs['Normal']")
+ link("ub2.outputs[0]","p.inputs['Normal']")
+ if w==0{return 0}
+ # Whorls, partial and slightly stretched. Damp the pressure outside the pad.
+ node("sc","VectorMath",-1470,-766)
+ put("sc.operation='MULTIPLY'\nsc.inputs[1].default_value=(1.0,1.0,0.68)\n")
+ link("tc.outputs['Object']","sc.inputs[0]")
+ node("v","TexVoronoi",-1220,-766) plug("sc","v",0)
+ put("v.inputs['Scale'].default_value=2.34\nv.label='Pressed pads'\n")
+ op("a1","MULTIPLY_ADD",-988,-785) plug("v","a1",0) set("a1",1,156000)
+ op("a2","MULTIPLY",-1190,140) plug("a","a2",0) set("a2",1,23000)
+ plug("a2","a1",2)
+ op("ridges","SINE",-730,-790) plug("a1","ridges",0)
+ op("mask","MULTIPLY_ADD",-880,130) plug("a","mask",0) set("mask",1,7100) set("mask",2,-3100)
+ put("mask.use_clamp=True\n")
+ op("fade","MULTIPLY_ADD",-680,-500) plug("v","fade",0) set("fade",1,-3300) set("fade",2,1850)
+ put("fade.use_clamp=True\n")
+ op("pad","MULTIPLY",-482,-720) plug("ridges","pad",0) plug("mask","pad",1)
+ op("ink","MULTIPLY",-242,-744) plug("pad","ink",0) plug("fade","ink",1)
+ node("pr","Bump",332,-773) set("pr",0,w+103) set("pr",1,5) plug("ink","pr",2)
+ link("ub2.outputs[0]","pr.inputs['Normal']") link("pr.outputs[0]","p.inputs['Normal']")
+ put("pr.label='Thumb pressure'\n")
+}
+fn firemat(id,c,power){
+ body(id,c,490)
+ put("p.inputs['Emission Color'].default_value=") tint(c)
+ put("\np.inputs['Emission Strength'].default_value=") f(power)
+ put("\nm.cycles.emission_sampling='NONE'\n")
+}
+fn palette(){
+ pigment("linden",vec(707,285,43),523,415)
+ pigment("toffee",vec(896,441,99),461,365)
+ pigment("sea",vec(47,292,265),511,420)
+ pigment("foam",vec(108,478,386),482,390)
+ pigment("rose",vec(612,148,52),481,285)
+ pigment("coffee",vec(74,22,12),551,0)
+ pigment("brick",vec(575,107,52),539,224)
+ body("cinnamon",vec(204,47,18),562)
+ body("iris",vec(48,16,6),344)
+ body("sloe",vec(4,3,5),214)
+ body("spark",vec(1000,912,732),248)
+ pigment("milk",vec(881,810,619),492,0)
+ body("pool",vec(116,47,12),232)
+ pigment("char",vec(24,14,9),697,0)
+ body("ash",vec(103,58,21),700)
+ firemat("tangerine",vec(1000,134,9),2130)
+ firemat("marigold",vec(1000,464,32),4190)
+ firemat("hot",vec(1000,800,319),7140)
+}

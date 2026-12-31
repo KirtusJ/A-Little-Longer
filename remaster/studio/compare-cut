@@ -1,0 +1,15 @@
+#!/bin/sh
+# Optional. Decode the baseline after ./remaster screen has written qaout.
+set -eu
+mkdir -p original480
+if [ -n "${1:-}" ]; then
+ printf '%s  %s\n' 3797790cfe9b147674c53120da08884617b4fd062c3564687b4d4d62f017aa90 "$1" | sha256sum --check -
+ cp "$1" bench/reference.mp4
+ ./H run src/reopen.txt =bench/reference.mp4 >bench/ref.bpy
+ blender -b -t 5 --python-exit-code 1 --python bench/ref.bpy --python-expr 'import bpy as B;B.context.scene.render.resolution_percentage=50' -o "$PWD/original480/d" -F RAWTGA -a >bench/ref.log 2>&1
+fi
+./H run src/compare.txt --memory 201326592 --steps 1900000000 --read . >evidence/comparison.csv
+tail -5 evidence/comparison.csv
+./H run src/proof.txt --read . >bench/pairsx.tga
+bench/open pairs
+cp bench/pairsx.png evidence/Comparison.png

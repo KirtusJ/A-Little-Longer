@@ -1,0 +1,16 @@
+REOPENED 1440 1440 24.0 1920 1080
+Decoded frames 2880512 peak 21623
+sample 34560 offset 0
+sample 923800 offset 0
+sample 1487400 offset 0
+sample 2303200 offset 0
+channel 0 error ppm 3210
+channel 1 error ppm 3480
+bench/cadence.hb: 986 bytes
+Rejected extra
+Rejected jump
+Luma proxy in thousandths of a code value. 661 pairs plus preceding boundaries.
+Within mean 173 max 728 across mean 3983 min 1137.
+Boundary change larger 661 times.
+humboldt: src/hearing.txt stopped at offset 803: local dropout or distortion ch 1 at tenth 0
+humboldt: src/hearing.txt stopped at offset 397: check sync

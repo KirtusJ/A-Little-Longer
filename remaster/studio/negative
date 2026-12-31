@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+./HP run src/pairtest.txt --allow functions
+if ./HP run bench/restore.hb --allow functions positive/f0155.tga >bench/no 2>bench/bad; then exit 1; fi
+grep 'wrong plate' bench/bad
+if ./H run src/lift.txt rush/f1069.tga rush/f1071.tga =1069 >bench/no 2>bench/bad; then exit 1; fi
+grep 'wrong strip' bench/bad
+./Canary check bench/print.canary
+./receive

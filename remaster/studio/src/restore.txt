@@ -1,0 +1,15 @@
+# Only accept opaque BGRA source exposures from Blender's movie strip.
+fn main(img){
+ if get2(img,12)!=960 or get2(img,14)!=540 or img[2]!=2 or img[16]!=32 or img[17]!=8{stop("wrong plate")}
+ a=img[18:2073618]
+ clean=bytes(len(a)) h=bytes(len(a))
+ if host(5,"silk",a,h,4*256+14)!=len(a){stop("rows")}
+ if host(5,"silk",h,clean,3840*256+14)!=len(a){stop("columns")}
+ b=bytes(4147200)
+ c=bytes(8294400)
+ if host(5,"warp",clean,b)!=len(a){stop("horizontal extent")}
+ if host(5,"weft",b,c)!=len(b){stop("vertical extent")}
+ header=join(img[0:18])
+ set2(header,12,1920) set2(header,14,1080)
+ put(header,c)
+}

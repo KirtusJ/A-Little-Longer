@@ -1,0 +1,10 @@
+use math
+fn main(plate,strip,f){
+ if get2(plate,12)!=1920 or get2(plate,14)!=1080 or plate[16]!=24{stop("wrong plate")}
+ if get2(strip,12)!=1920 or get2(strip,14)!=180 or strip[16]!=24{stop("wrong strip")}
+ t=number(f)
+ amount=180-ease(t,1069,1089,180)
+ if t>1100{amount=arc(t,1117,1141,103)}
+ line=5760
+ put(plate[0:18],plate[18+amount*line:18+1080*line],strip[18:18+amount*line])
+}

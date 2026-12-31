@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+./H run src/headroom.txt >bench/high.bpy
+blender -b stage/Window.blend -t 3 --python-exit-code 1 --python bench/high.bpy -o "$PWD/bench/upper" -F RAWTGA -s "$1" -e "$2" -j 2 -a >bench/high$1.log 2>&1
+for i in $(seq "$1" 2 "$2");do
+ ./H run src/lift.txt "rush/f$i.tga" "bench/upper$i.tga" "=$i" >bench/joined.tga
+ ./HP run bench/glass.hb --allow functions bench/joined.tga "=$i" >bench/fixed.tga
+ test "$(stat -c%s bench/fixed.tga)" = 6220818
+ mv bench/fixed.tga "positive/f$i.tga"
+done

@@ -1,0 +1,111 @@
+use clay
+fn block(o,p,d,r){
+ put("V=[")
+ for j in 0 .. 8{
+  xyz((2*(j&1)-1)*d[0],(2*((j/2)&1)-1)*d[1],(2*(j/4)-1)*d[2]) put(44)
+ }
+ put("]\nF=[(0,2,3,1),(4,5,7,6),(0,1,5,4),(1,3,7,5),(3,2,6,7),(2,0,4,6)]\n")
+ mould(o[0],o[1],o[2],p)
+ put("o.data.polygons.foreach_set('use_smooth',[False]*6)\n")
+ if r>0{
+  put("b=o.modifiers.new('Rubbed edges','BEVEL')\nb.width=") f(r) put("\nb.segments=3\n")
+ }
+}
+fn dish(){
+ pigment("blue",vec(19,77,88),271,0)
+ pigment("ivory",vec(769,609,335),297,0)
+ body("gold",vec(641,292,46),342)
+ r=list(13)
+ r[0]=ring(38,-220) r[1]=ring(1140,-218) r[2]=ring(1390,-163)
+ r[3]=ring(1690,-100) r[4]=ring(1990,18) r[5]=ring(2060,95)
+ r[6]=ring(2067,142) r[7]=ring(2044,161) r[8]=ring(2002,159)
+ r[9]=ring(1972,132) r[10]=ring(1878,63) r[11]=ring(1678,6)
+ r[12]=ring(31,0)
+ cast(r,96,13745,7) mould("Saucier","","blue",vec(0,0,0))
+ for j in 0 .. 2{
+  w=2029-j*119 z=153-j*63
+  r1=list(9)
+  for i in 0 .. 9{
+   a=i*4500
+   r1[i]=ring(w+cs(a,27-j*18),z+sn(a,21-j*10))
+  }
+  cast(r1,96,13745,7)
+  put("F=F[:-2]\n")
+  if j==0{mould("Slip","","ivory",vec(0,0,0))}
+  else{mould("Stripe","","gold",vec(0,0,0))}
+ }
+ for j in 0 .. 33{
+  a=36000*j/33
+  bead(tri(name("Pip",j),"","ivory"),vec(sn(a,2032),-cs(a,2032),57),vec(39,12,23))
+  angles(0,0,a)
+ }
+}
+fn timber(){
+ pigment("walnut",vec(137,49,24),408,0)
+ put("sc=N.new('ShaderNodeVectorMath')\nsc.operation='MULTIPLY'\nsc.inputs[1].default_value=(0.063,1.42,0.34)\nL.new(tc.outputs['Object'],sc.inputs[0])\nL.new(sc.outputs[0],a.inputs[0])\n")
+ body("line",vec(33,12,7),600)
+ for j in 0 .. 9{
+  block(tri(name("Board",j),"","walnut"),vec(1000*rand(j,4),3420-847*j,-348+rand(j,8)),vec(11500,422,124),17)
+ }
+ for j in 0 .. 27{
+  x=rand(j*435,6100)-3050 y=rand(j*515,4780)-2910
+  block(tri(name("Check",j),"","line"),vec(x,y,-220),vec(35+rand(j,328),3,2),1)
+  angles(0,0,rand(j,170)-85)
+ }
+}
+fn storm(){
+ pigment("frame",vec(15,46,57),498,0)
+ body("metal",vec(153,61,19),334)
+ firemat("pane",vec(29,83,142),301)
+ firemat("watery",vec(103,267,400),481)
+ firemat("margin",vec(7,27,49),400)
+ firemat("street",vec(885,341,62),1860)
+ firemat("distant",vec(278,510,632),965)
+ block(tri("December","","pane"),vec(0,4310,1900),vec(9000,39,5800),3)
+ for j in 0 .. 14{
+  x=-6600+j*995
+  h=rand(j*98,921)+692
+  block(tri(name("Town",j),"","margin"),vec(x,4090,-320),vec(518,53,h),39)
+  for i in 0 .. 3{
+   if rand(i*831+j,100)>37{
+    mat="street" if (j+i)%3==0{mat="distant"}
+    bead(tri(name("House",3*j+i),"",mat),vec(x-355+291*i,3990,h-700+rand(j*43,138)),vec(46,13,54))
+   }
+  }
+ }
+ # Watery trails in low relief on the panes.
+ for i in 0 .. 118{
+  x=rand(i*885,10501)-5250 z=rand(i*251,5203)
+  w=9+rand(i*83,21) h=19+rand(i*51,77)
+  bead(tri(name("Rain",i),"","watery"),vec(x,3135,z),vec(w,12,h))
+  angles(0,517+rand(i*89,577),0)
+ }
+ for i in 0 .. 4{
+  x=-5190+i*3390
+  block(tri(name("Sash",i),"","frame"),vec(x,2910,2010),vec(72,116,5200),22)
+  block(tri(name("Sash bead",i),"","frame"),vec(x,2820,2010),vec(102,28,5110),20)
+ }
+ block(tri("Rail","","frame"),vec(0,2880,4230),vec(9010,133,68),12)
+ block(tri("Shelf","","frame"),vec(0,2730,127),vec(9210,224,348),42)
+ block(tri("Skirt","","frame"),vec(0,2670,412),vec(9110,314,47),16)
+ block(tri("Trim","","metal"),vec(0,2410,284),vec(9180,23,11),6)
+}
+fn spent(){
+ pigment("paper",vec(438,214,119),541,0)
+ body("tinder",vec(602,369,157),603)
+ group("Box","",vec(-2500,541,-216))
+ angles(0,0,2150)
+ block(tri("Drawer","Box","tinder"),vec(-110,0,139),vec(606,365,124),22)
+ block(tri("Sleeve","Box","paper"),vec(0,0,139),vec(582,389,139),27)
+ block(tri("Striker","Box","coffee"),vec(0,-387,139),vec(526,6,94),6)
+ block(tri("Stamp","Box","brick"),vec(0,0,277),vec(525,341,6),5)
+ bead(tri("Seal","Box","gold"),vec(0,0,281),vec(197,183,10))
+ for i in 0 .. 3{
+  g=name("Spent",i)
+  group(g,"",vec(2140+rand(i,560),-123+331*i,-172))
+  angles(0,0,-1262+rand(i*626,7112))
+  block(tri(join(g,".pine"),g,"tinder"),vec(0,0,0),vec(428,32,36),9)
+  lump(tri(join(g,".ash"),g,"char"),vec(-431,0,0),vec(102,55,58))
+ }
+}
+fn room(){dish() timber() storm() spent()}

@@ -1,0 +1,23 @@
+# Verify flat-field and boundary behavior including the last two pixels.
+fn channel(input,stride){
+ n=len(input)
+ b=bytes(n*2)
+ if stride==4{
+  if host(5,"warp",input,b)!=n{stop("width")}
+ }else{
+  if host(5,"weft",input,b)!=n{stop("height")}
+ }
+ for i in 0 .. len(b){
+  j=i/stride/2*stride+i%stride
+  if b[i]!=input[j]{stop("flat or seam ",decimal(i))}
+ }
+}
+fn main(){
+ a=bytes(3840*3)
+ for i in 0 .. len(a){a[i]=i/3840*80+(i%4)*19}
+ channel(a,4)
+ b=bytes(7680*4)
+ for i in 0 .. len(b){b[i]=(i%7680)%256}
+ channel(b,7680)
+ put("Row boundaries, channel isolation and constant fields pass.\n")
+}

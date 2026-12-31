@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+blender -b stage/Window.blend -t 3 --python-exit-code 1 --python-expr 'import bpy as B; B.context.scene.cycles.samples=20' -o "$PWD/bench/portrait" -F RAWTGA -f 1199 >bench/portrait.log 2>&1
+./HP run bench/glass.hb --allow functions bench/portrait1199.tga =1199 >bench/reunionx.tga
+bench/open reunion
+cp bench/reunionx.png print/A-Little-Longer-Reunion.png

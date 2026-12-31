@@ -1,0 +1,10 @@
+#!/bin/sh
+set -eu
+for i in $(seq 1069 2 1175);do
+  p="rush/f$i.tga"
+  until [ -s "$p" ] && [ "$(stat -c%s "$p")" -ge 6220818 ];do sleep 2;done
+  ./HP run bench/glass.hb --allow functions "$p" "=$i" >bench/ready.tga
+  test "$(stat -c%s bench/ready.tga)" = 6220818
+  mv bench/ready.tga "positive/f$i.tga"
+  echo "$i"
+done

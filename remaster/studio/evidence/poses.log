@@ -1,0 +1,12 @@
+bench/exam.hb: 1269 bytes
+COUNTS 15 43 412 33
+Transfer 231 x offset 6 z offset 371
+Transfer 576 x offset 26 z offset -23
+Pass. 1368 evaluated frames. 684 paired holds. Maximum component offset at wick tip 5 thousandths.
+Rejected off  humboldt: bench/exam.hb stopped at offset 889: wrong state 231
+Rejected camera  humboldt: bench/exam.hb stopped at offset 944: missed wick 231
+Rejected detached  humboldt: bench/exam.hb stopped at offset 594: floating flame 463 400
+Rejected late  humboldt: bench/exam.hb stopped at offset 558: wrong clock
+Rejected miss  humboldt: bench/exam.hb stopped at offset 1016: missed transfer
+Rejected drift  humboldt: bench/exam.hb stopped at offset 794: incorrect illumination 100
+Rejected ghost  humboldt: bench/exam.hb stopped at offset 765: phantom light

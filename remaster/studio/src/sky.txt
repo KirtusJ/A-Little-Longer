@@ -1,0 +1,6 @@
+# Locate the 96-row Cycles crop at the top of a full plate for the optical pass.
+fn main(img){
+ if get2(img,12)!=960 or get2(img,14)!=96 or img[16]!=24{stop("wrong crop")}
+ h=join(img[0:18]) set2(h,14,540)
+ put(h,bytes(444*2880),img[18:18+96*2880])
+}

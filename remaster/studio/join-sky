@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+for i in $(seq "$1" 2 "$2"); do
+ k=$(printf '%04d' "$i")
+ ./H run src/sky.txt "bench/sky$k.tga" >bench/padded.tga
+ ./HP run bench/glass.hb --allow functions bench/padded.tga "=$i" >bench/light.tga
+ ./H run src/skyline.txt "source/f$k.tga" bench/light.tga "=$i" >bench/bridge.tga
+ ./HP run bench/restore.hb --allow functions bench/bridge.tga >bench/plus.tga
+ test "$(stat -c%s bench/plus.tga)" = 8294418
+ mv bench/plus.tga "positive/f$k.tga"
+done

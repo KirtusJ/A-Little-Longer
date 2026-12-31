@@ -1,0 +1,7 @@
+fn main(){
+ put("import bpy as B,os\nP=os.getcwd()\nW=B.data.scenes.get('03  /  The cut')\nE=W.sequence_editor.sequences\nB.context.window.scene=W\n")
+ put("print('REOPEN',[(s.name,s.frame_duration,s.frame_start) for s in E])\n")
+ put("a=E.get('Casement  /  stereo')\nprint('PACKED',len(a.sound.packed_file.data))\n")
+ put("W.render.ffmpeg.audio_mixrate=48000\nW.render.ffmpeg.audio_channels='STEREO'\nB.ops.sound.mixdown(filepath=P+'/bench/packed_audio.wav',container='WAV',codec='PCM',format='S16')\n")
+ put("for s in B.data.scenes:\n s.render.resolution_percentage=40\n s.cycles.samples=4\n")
+}

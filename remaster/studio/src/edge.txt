@@ -1,0 +1,40 @@
+use math
+fn pad(i){
+ if i<1000{return join("0",decimal(i))}
+ return decimal(i)
+}
+fn probe(a){
+ z=0
+ for i in 0 .. 1920{
+  p=18+(1079*1920+i)*(a[16]/8)
+  if a[p+2]>239 and a[p+1]>168{z+=1}
+ }
+ return z
+}
+fn serial(row){
+ s=list(19) p=5
+ for j in 0 .. 19{
+  q=find(row,32,p)
+  s[j]=number(row[p:q])
+  p=q+1
+ }
+ return s
+}
+fn margin(a,b){return minv(minv(a,1000-a),minv(b,1000-b))}
+fn line(s,dir){
+ a=read(join(dir,"/f",pad(s[0]),".tga"))
+ if kind(a)==0{stop("absent")}
+ m=minv(margin(s[4],s[5]),margin(s[13],s[14]))
+ if m<70{stop("close wick ",decimal(s[0]))}
+ put(decimal(s[0]),44,decimal(m),44,decimal(probe(a)),44,decimal(s[1]),44,decimal(s[10]),10)
+}
+fn main(data1,dir){
+ put("frame,stage_wick_margin_before_lift_per_1000,hot_top_pixels,Honey,Reed\n")
+ p=0
+ while p<len(data1){
+  q=find(data1,10,p)
+  s=serial(data1[p:q])
+  if s[0]%2==1 and s[0]>=967 and s[0]<=1175{line(s,dir)}
+  p=q+1
+ }
+}

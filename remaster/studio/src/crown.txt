@@ -1,0 +1,4 @@
+# A narrow negative above the low angle on Reed. 48 extra lines and 48 of overlap.
+fn main(){
+ put("import bpy as B\ns=B.context.scene\nr=s.render\nr.resolution_x=960\nr.resolution_y=540\ns.camera.data.shift_y=0.05\ns.cycles.samples=8\nr.use_border=True\nr.use_crop_to_border=True\nr.border_min_y=0.82223\nr.border_max_y=1.0\nr.use_persistent_data=True\n")
+}

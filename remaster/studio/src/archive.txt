@@ -1,0 +1,20 @@
+# Blender-native assembly with both working scenes. No runtime scripts.
+fn main(){
+ put("import bpy as B,os\nP=os.getcwd()\nS=B.context.scene\nS.name='01  /  The window'\nS.frame_end=1368\nS.render.image_settings.file_format='PNG'\nS.render.filepath='//frames/window'\n")
+ put("S.timeline_markers.remove(S.timeline_markers.get('Setup 15'))\n")
+ put("with B.data.libraries.load(P+'/stage/Title.blend',link=False) as (src,dst):\n dst.scenes=[src.scenes[0]]\n")
+ put("T=dst.scenes[0]\nT.name='02  /  The title'\nT.frame_end=72\nT.render.filepath='//frames/letters'\n")
+ put("W=B.data.scenes.new('03  /  The cut')\nW.render.fps=24\nW.render.resolution_x=1920\nW.render.resolution_y=1080\nW.render.resolution_percentage=100\nW.frame_end=1440\nW.render.filepath='//workprint/'\nW.view_settings.look='AgX - Medium High Contrast'\n")
+ put("E=W.sequence_editor_create()\nu=E.sequences.new_scene('A little longer',S,channel=1,frame_start=1)\nv=E.sequences.new_scene('Letterpress',T,channel=1,frame_start=1369)\n")
+ put("u.blend_type=v.blend_type='ALPHA_OVER'\n")
+ put("u.blend_alpha=0\nu.keyframe_insert('blend_alpha',frame=1)\nu.blend_alpha=1\nu.keyframe_insert('blend_alpha',frame=18)\nu.keyframe_insert('blend_alpha',frame=1340)\nu.blend_alpha=0\nu.keyframe_insert('blend_alpha',frame=1367)\n")
+ put("v.blend_alpha=0\nv.keyframe_insert('blend_alpha',frame=1369)\nv.blend_alpha=1\nv.keyframe_insert('blend_alpha',frame=1379)\nv.keyframe_insert('blend_alpha',frame=1423)\nv.blend_alpha=0\nv.keyframe_insert('blend_alpha',frame=1440)\n")
+ put("a=E.sequences.new_sound('Casement  /  stereo',P+'/stage/Casement.wav',channel=2,frame_start=1)\n")
+ put("stage=S.sequence_editor_create()\nw=stage.sequences.new_sound('Guide  /  packed mix',P+'/stage/Casement.wav',channel=1,frame_start=1)\nw.frame_final_duration=1368\nS.render.use_sequencer=False\n")
+ put("w.sound=a.sound\nB.ops.file.pack_all()\nprint('PACKED',len(a.sound.packed_file.data),u.frame_duration,v.frame_duration,a.frame_duration)\n")
+ put("for item in (S,T,W):\n item.use_fake_user=True\n item.frame_set(1)\n")
+ put("S.frame_set(1125)\nS.sync_mode='AUDIO_SYNC'\n")
+ put("for screen in B.data.screens:\n for area in screen.areas:\n  if area.type=='VIEW_3D':\n   x=area.spaces.active\n   x.region_3d.view_perspective='CAMERA'\n   x.overlay.show_overlays=False\n   x.shading.type='SOLID'\n   x.shading.color_type='MATERIAL'\n   x.shading.show_cavity=True\n   x.shading.cavity_type='WORLD'\n   x.region_3d.view_camera_zoom=5\n")
+ put("note=B.data.texts.new('START HERE')\nnote.write('A LITTLE LONGER   •   REMASTER   /   60 seconds at 24 fps\\n\\n01    The window. Start at frame 1. The saved view opens on the return of the flame.\\n02    The end card, built from individual coils of clay.\\n03    The cut. Two scene strips, fades and the packed stereo mix.\\n\\nUse the camera view and Cycles to judge the practical lighting. Solid mode is for posing. The edit scene is a workprint. The final film uses the Humboldt and Canary optical pass described in the source kit.\\n')\n")
+ put("B.context.preferences.filepaths.save_version=0\nB.ops.wm.save_as_mainfile(filepath=P+'/print/A-Little-Longer-Remastered.blend',compress=True)\n")
+}

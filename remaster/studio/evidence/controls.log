@@ -1,0 +1,44 @@
+Row boundaries, channel isolation and constant fields pass.
+humboldt: bench/restore.hb stopped at offset 133: wrong plate
+line 4: if get2(img,12)!=960 or get2(img,14)!=540 or img[2]!=2 or img[16]!=32 or img[17]!=8{stop("wrong plate")}
+humboldt: src/lift.txt stopped at offset 96: wrong strip
+line 4: if get2(strip,12)!=1920 or get2(strip,14)!=180 or strip[16]!=24{stop("wrong strip")}
+accepted
+bench/profiles/archive.eh EH02 accepted
+bench/profiles/build.eh EH02 accepted
+bench/profiles/cadence.eh EH02 accepted
+bench/profiles/clock.eh EH02 accepted
+bench/profiles/compare.eh EH02 accepted
+bench/profiles/control.eh EH02 accepted
+bench/profiles/crown.eh EH02 accepted
+bench/profiles/damage.eh EH02 accepted
+bench/profiles/difference.eh EH02 accepted
+bench/profiles/edge.eh EH02 accepted
+bench/profiles/front.eh EH02 accepted
+bench/profiles/gate.eh EH02 accepted
+bench/profiles/glass.eh EH02 accepted
+bench/profiles/headroom.eh EH02 accepted
+bench/profiles/hearing.eh EH02 accepted
+bench/profiles/inspect.eh EH02 accepted
+bench/profiles/inspection.eh EH02 accepted
+bench/profiles/lift.eh EH02 accepted
+bench/profiles/listen.eh EH02 accepted
+bench/profiles/marks.eh EH02 accepted
+bench/profiles/meter.eh EH02 accepted
+bench/profiles/motion.eh EH02 accepted
+bench/profiles/pairtest.eh EH02 accepted
+bench/profiles/proof.eh EH02 accepted
+bench/profiles/rain.eh EH02 accepted
+bench/profiles/readback.eh EH02 accepted
+bench/profiles/relief.eh EH02 accepted
+bench/profiles/reopen.eh EH02 accepted
+bench/profiles/restore.eh EH02 accepted
+bench/profiles/reviewhd.eh EH02 accepted
+bench/profiles/rushes.eh EH02 accepted
+bench/profiles/sheet.eh EH02 accepted
+bench/profiles/sky.eh EH02 accepted
+bench/profiles/skyline.eh EH02 accepted
+bench/profiles/splice.eh EH02 accepted
+bench/profiles/type.eh EH02 accepted
+bench/profiles/verdict.eh EH02 accepted
+Incomplete control rejected (-1)

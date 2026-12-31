@@ -1,0 +1,196 @@
+use math
+const N = 2880000
+fn get(b,i){return signed(get4(b,i*4),32)}
+fn add(b,i,v){if i>=0 and i<N{set4(b,i*4,get(b,i)+v)}}
+fn putst(s,i,x,pan){
+ add(s[0],i+maxv(pan/36,0),x*(1500-pan)/1500)
+ add(s[1],i+maxv(-pan/36,0),x*(1500+pan)/1500)
+}
+fn pressure(t){
+ g=365+sn(t*2,40)+sn(t*7,34)+sn(t/2,50)
+ g+=arc(t,720,3340,310)+arc(t,11300,13700,210)
+ g+=ease(t,25100,29600,470)+arc(t,28300,32300,830)
+ g-=ease(t,30990,31750,715)
+ g+=ease(t,35200,44500,215)+arc(t,41600,46100,130)
+ g+=ease(t,48700,55100,87)
+ return g
+}
+fn room(s,c){
+ a=s[2+c] b=s[3-c] out=s[c]
+ low=0 slow=0 low2=0 
+ for t in 0 .. 60000{
+  g=pressure(t)
+  for j in t*48 .. t*48+48{
+   x=(get(a,j)*5+get(b,j)*3)
+   low+=(x-low)/42
+   low2+=(low-low2)/36
+   slow+=(low2-slow)/310
+   v=(x/4+low/3+(low2-slow)/2)*g/54200
+   set4(out,4*j,v)
+  }
+ }
+}
+fn fade(i,n,r){
+ env=minv(1000,i*1000/r)
+ u=1000-i*1000/n
+ return env*u*u/1000000
+}
+# A filtered transient. Each onset has a different strip of air.
+fn breath(s,t,d,g){
+ a=s[2+(t&1)] 
+ n=d*48
+ begin=rand(t,N-n)
+ x=0 y=0
+ for j in 0 .. n{
+  x+=(get(a,begin+j)-x)/g[0]
+  y+=(x-y)/g[0]
+  env=fade(j,n,g[1]*48)
+  putst(s,t*48+j,y*env*g[2]/1000000,g[3])
+ }
+}
+fn box(a,b,c,d){v=list(4) v[0]=a v[1]=b v[2]=c v[3]=d return v}
+# Damped mode with an initial pitch excursion, specified in Hz.
+fn mode(s,t,d,q){
+ n=d*48
+ ph=0
+ for j in 0 .. n{
+  ph=(ph+(q[0]+q[1]*(n-j)*(n-j)/(n*n))*3)%144000
+  env=fade(j,n,50)
+  putst(s,t*48+j,sn(ph/4,q[2])*env/1000,q[3])
+ }
+}
+# Vary room coupling, surface and damping. Leave the isolated drop legible.
+fn drip(s,t,g,p){
+ a=rand(t*37+43,1000)
+ h=rand(t,777)+720
+ d=32+rand(t*51,91)
+ if t==721 or t==34320 or t==57740 or t==58120{a=920 d=98 h=rand(t,580)+860}
+ breath(s,t,14+d/4,box(2+a/263,1,g/4,p))
+ mode(s,t,d,box(h,-h*a/3100,g*(460+a/2)/1000,p))
+ mode(s,t+2,d/2+6,box(h*19/8,-69,g/6,p))
+ mode(s,t+3,69+d,box(283+rand(t+6,250),17,g/4,p))
+ if a<260{breath(s,t+6,d,box(4,3,g/7,p))}
+}
+fn click(s,t,g,p){
+ breath(s,t,22,box(2,1,g/5,p))
+ mode(s,t,51,box(519,67,g,p))
+ mode(s,t,92,box(1426,-23,g/3,p))
+ mode(s,t,177,box(195,0,g/2,p))
+}
+fn hinge(s,t,d,p){
+ mode(s,t+60,d*2/3,box(486+rand(t,65),-201,423,p))
+ mode(s,t+105,d/3,box(628+rand(t,32),-67,312,p))
+ breath(s,t,d,box(19,d/4,342,p))
+ mode(s,t,d,box(137,65,735,p))
+ for j in 0 .. 7{
+  tm=t+(j*31+j*j*14)*d/900
+  mode(s,tm,71,box(336+rand(j,111),-84,750-j*68,p))
+  breath(s,tm,54,box(6,4,236-j*20,p))
+ }
+}
+fn flare(s,t,p){
+ for k in 0 .. 19{
+  dt=rand(k+t,463)
+  breath(s,t+dt,6+rand(k,17),box(2,1,285-dt/2,p))
+  mode(s,t+dt,27,box(1340+rand(k,1624),-317,712-dt,p))
+ }
+ breath(s,t-42,365,box(7,42,685,p))
+ mode(s,t,344,box(144,188,1690,p))
+ breath(s,t,92,box(4,2,530,p))
+ mode(s,t,32,box(812,-233,2010,p))
+ breath(s,t+127,711,box(14,104,170,p))
+}
+fn effects(s){
+ # Fine rain beyond the glass and close intermittent ticks at the wicks.
+ z=71
+ for j in 0 .. 710{
+  z=seed(z) t=rand(z,59400)
+  a=45+rand(z/8,222)
+  if t>31000 and t<37000{a/=4}
+  drip(s,t,a,rand(z/16,1600)-800)
+ }
+ for j in 0 .. 166{
+  t=rand(j*79,56900) f=t*12/1000
+  state=host(5,"lights",f)
+  p=-355
+  if state==2 or (state==3 and j%2==1){p=395}
+  if t<31000 or t>37200{
+   breath(s,t,8+rand(j,22),box(2,1,38+rand(j,152),p))
+  }
+ }
+ drip(s,721,2130,-694) drip(s,1874,1090,360)
+ click(s,3390,1400,-280) drip(s,5020,2100,715)
+ breath(s,5460,204,box(15,15,560,-338))
+ click(s,5743,1740,-355)
+ hinge(s,6230,421,-260) drip(s,7847,1460,-771)
+ click(s,9070,780,390) drip(s,10200,1950,600)
+ hinge(s,11850,560,-300) click(s,12538,2400,282)
+ hinge(s,13640,1250,390) drip(s,15417,1400,-480)
+ hinge(s,15880,520,105) click(s,16601,2160,-80)
+ breath(s,16535,284,box(16,80,890,0))
+ hinge(s,17780,1030,141) flare(s,19250,-130)
+ hinge(s,20860,1340,290) click(s,22542,1030,393)
+ drip(s,23250,1804,681) drip(s,23575,740,667)
+ click(s,26233,1290,-492)
+ # Rattle in the loose pane followed by a pressure drop.
+ for j in 0 .. 6{
+  t=27531+j*91-j*j*5
+  click(s,t,1750+rand(j,1410),-646)
+ }
+ mode(s,27520,820,box(113,-29,2480,-280))
+ breath(s,29010,2480,box(17,1101,760,-191))
+ mode(s,29560,1250,box(119,-44,2150,-540))
+ click(s,30421,4520,-730) click(s,30464,2420,-740)
+ breath(s,30850,451,box(5,112,848,-190))
+ mode(s,30972,360,box(113,147,2070,-100))
+ breath(s,31005,861,box(3,10,261,-404))
+ drip(s,34320,2160,569)
+ click(s,37720,920,508) hinge(s,38814,634,352)
+ hinge(s,40420,1410,320) click(s,42230,2780,220)
+ hinge(s,43000,880,-55) breath(s,44502,651,box(29,100,620,-55))
+ click(s,46497,3200,-274) breath(s,46524,241,box(9,20,678,-281))
+ click(s,47059,1090,-362) breath(s,47076,162,box(5,4,199,-377))
+ hinge(s,47102,542,0) flare(s,48000,-321)
+ click(s,50062,980,-290) hinge(s,51450,910,172)
+ drip(s,52542,1230,-598) drip(s,54332,1950,688)
+ drip(s,57740,2380,-381) drip(s,58120,860,-363)
+}
+fn walls(s,c){
+ a=s[c] b=s[1-c]
+ for j in 0 .. N{
+  v=get(a,j)
+  if j>=4121{
+   v+=(get(a,j-1391-c*141)*11+get(b,j-883-c*253)*9+get(a,j-3013+c*78)*8+get(b,j-4121)*6)/100
+  }
+  set4(a,4*j,v)
+ }
+}
+fn pcm(s,c,out){
+ a=s[c]
+ dc=0
+ for j in 0 .. N{
+  v=get(a,j)
+  dc+=(v*1024-dc)/630
+  gain=soft(j,0,14880)-soft(j,N-65760,N)
+  v=(v-dc/1024)*gain/1000
+  # Soft limiting, 2.75 times makeup.
+  v=v*88000/(32000+absval(v)*3)
+  set2(out,44+4*j+c*2,v)
+ }
+}
+fn main(){
+ s=list(4)
+ for c in 0 .. 4{s[c]=bytes(4*N)}
+ for c in 0 .. 2{
+  if host(5,"air",s[c+2],123456+c*19995)!=N{stop("air")}
+ }
+ room(s,0) room(s,1) effects(s)
+ walls(s,0) walls(s,1)
+ o=bytes(44+N*4)
+ paste(o,0,"RIFF") set4(o,4,N*4+36) paste(o,8,"WAVEfmt ")
+ set4(o,16,16) set2(o,20,1) set2(o,22,2) set4(o,24,48000)
+ set4(o,28,192000) set2(o,32,4) set2(o,34,16)
+ paste(o,36,"data") set4(o,40,N*4)
+ pcm(s,0,o) pcm(s,1,o)
+ put(o)
+}

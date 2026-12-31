@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+test "$(stat -c%s positive/card.tga)" = 6220818
+for i in $(seq 1 2 1367); do
+ size=8294418
+ if [ "$i" -ge 1069 ] && [ "$i" -le 1175 ]; then size=6220818; fi
+ file=$(printf 'positive/f%04d.tga' "$i")
+ test "$(stat -c%s "$file")" = "$size" || { echo "Missing or short $i"; exit 1; }
+done
+./H run src/edge.txt --read . bench/beats =positive >evidence/framing.csv
+test "$(wc -l <evidence/framing.csv)" = 106
+sha256sum positive/*.tga >evidence/negative.sha256
